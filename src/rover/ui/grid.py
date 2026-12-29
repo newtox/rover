@@ -3,7 +3,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from .icons import KEY_ICONS, draw
 from .style import COLORS
 
-MIME = "application/x-tuxdeck-slot"
+MIME = "application/x-rover-slot"
 MIN_KEY, MAX_KEY = 56, 150
 GAP = 8
 # In milliseconds, the same as on the devices.

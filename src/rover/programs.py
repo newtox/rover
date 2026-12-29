@@ -58,7 +58,7 @@ def entries(language="en"):
 def child_environment():
     """The environment for programs started from here, without what only the AppImage needs."""
     env = clean_environment(os.environ)
-    theme = env.pop("TUXDECK_PLATFORMTHEME", None)
+    theme = env.pop("ROVER_PLATFORMTHEME", None)
     if theme == "unset":
         env.pop("QT_QPA_PLATFORMTHEME", None)
     elif theme is not None:
@@ -67,7 +67,7 @@ def child_environment():
 
 
 def start(command, folder=None):
-    """Starts a program on its own, so it keeps running when TuxDeck quits.
+    """Starts a program on its own, so it keeps running when Rover quits.
 
     Raises:
         OSError: If it can't be started.

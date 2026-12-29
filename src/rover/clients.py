@@ -4,9 +4,9 @@ import socket
 from pathlib import Path
 
 TIMEOUT = 2.0
-# TuxStudio answers from its emergency control after 1.5 s if its window hangs, and closing a recording
+# Orbit answers from its emergency control after 1.5 s if its window hangs, and closing a recording
 # can take longer.
-TUXSTUDIO_TIMEOUT = 12.0
+ORBIT_TIMEOUT = 12.0
 
 
 class NotRunning(Exception):
@@ -69,27 +69,27 @@ def qt_socket(name):
     return Path(os.environ.get("TMPDIR") or "/tmp") / name
 
 
-class TuxStudio:
+class Orbit:
     def path(self):
-        return runtime_socket("tuxstudio-control.sock", f"tuxstudio-control-{os.getuid()}.sock")
+        return runtime_socket("orbit-control.sock", f"orbit-control-{os.getuid()}.sock")
 
     def send(self, command, **args):
-        """Runs a tuxstudio ctl command and returns its data, if it has some.
+        """Runs a orbit ctl command and returns its data, if it has some.
 
         Raises:
-            NotRunning: If TuxStudio isn't running.
-            Refused: If TuxStudio rejects the command.
+            NotRunning: If Orbit isn't running.
+            Refused: If Orbit rejects the command.
         """
-        reply = exchange(self.path(), {"command": command, "args": args}, timeout=TUXSTUDIO_TIMEOUT)
+        reply = exchange(self.path(), {"command": command, "args": args}, timeout=ORBIT_TIMEOUT)
         if not reply.get("ok"):
             raise Refused(str(reply.get("message") or ""))
         return reply.get("data") or {}
 
     def state(self):
-        """TuxStudio's scenes, sources, audio channels, stream and recording.
+        """Orbit's scenes, sources, audio channels, stream and recording.
 
         Raises:
-            NotRunning: If TuxStudio isn't running or is older than 0.8.0.
+            NotRunning: If Orbit isn't running or is older than 0.9.0.
         """
         try:
             return self.send("state")
@@ -97,32 +97,32 @@ class TuxStudio:
             raise TooOld(str(e)) from e
 
 
-class TuxPad:
+class Meteor:
     def path(self):
-        return qt_socket(f"tuxpad-{os.getuid()}")
+        return qt_socket(f"meteor-{os.getuid()}")
 
     def send(self, command, **args):
         exchange(self.path(), {"cmd": command, **args}, answer=False)
 
     def state(self, sounds=False):
-        """What TuxPad plays, whether it records, and the sound list if asked for.
+        """What Meteor plays, whether it records, and the sound list if asked for.
 
         Raises:
-            NotRunning: If TuxPad isn't running or is older than 0.11.0, which doesn't answer.
+            NotRunning: If Meteor isn't running or is older than 0.12.0, which doesn't answer.
         """
         return exchange(self.path(), {"cmd": "status", "sounds": sounds})
 
 
-class TuxMeeter:
+class Equinox:
     def path(self):
-        return qt_socket(f"tuxmeeter-{os.getuid()}")
+        return qt_socket(f"equinox-{os.getuid()}")
 
     def send(self, command, **args):
         """Runs a command and returns the new state.
 
         Raises:
-            NotRunning: If TuxMeeter isn't running or is older than 0.9.0.
-            Refused: If TuxMeeter rejects the command, e.g. because the channel is hidden.
+            NotRunning: If Equinox isn't running or is older than 0.10.0.
+            Refused: If Equinox rejects the command, e.g. because the channel is hidden.
         """
         reply = exchange(self.path(), {"command": command, **args})
         if not reply.get("ok"):

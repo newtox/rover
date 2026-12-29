@@ -2,22 +2,22 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import keyboard, media, programs
-from .clients import NotRunning, Refused, TooOld, TuxMeeter, TuxPad, TuxStudio
+from .clients import Equinox, Meteor, NotRunning, Orbit, Refused, TooOld
 from .config import DeckError
 from .i18n import current_language, tr
 from .keyboard import Keyboard, KeyboardError
 from .media import MediaError, Players
 
-APPS = {"tuxstudio": ("TuxStudio", "0.8.0"), "tuxpad": ("TuxPad", "0.11.0"), "tuxmeeter": ("TuxMeeter", "0.9.0")}
+APPS = {"orbit": ("Orbit", "0.9.0"), "meteor": ("Meteor", "0.12.0"), "equinox": ("Equinox", "0.10.0")}
 
 
 @dataclass
 class Services:
     """Everything the actions control. Replaced in tests."""
 
-    tuxstudio: TuxStudio = field(default_factory=TuxStudio)
-    tuxpad: TuxPad = field(default_factory=TuxPad)
-    tuxmeeter: TuxMeeter = field(default_factory=TuxMeeter)
+    orbit: Orbit = field(default_factory=Orbit)
+    meteor: Meteor = field(default_factory=Meteor)
+    equinox: Equinox = field(default_factory=Equinox)
     players: Players = field(default_factory=Players)
     keyboard: Keyboard = field(default_factory=Keyboard)
 
@@ -75,92 +75,92 @@ def decibels(gain):
     return "−∞" if gain <= -60 else f"{gain:+.1f} dB"
 
 
-# TuxStudio
+# Orbit
 
-def tuxstudio_scenes(services):
-    return [(scene["name"], scene["name"]) for scene in services.app_state("tuxstudio").get("scenes", [])]
+def orbit_scenes(services):
+    return [(scene["name"], scene["name"]) for scene in services.app_state("orbit").get("scenes", [])]
 
 
-def tuxstudio_sources(services):
-    scenes = services.app_state("tuxstudio").get("scenes", [])
+def orbit_sources(services):
+    scenes = services.app_state("orbit").get("scenes", [])
     names = [source["name"] for scene in scenes for source in scene["sources"]]
     return [(name, name) for name in dict.fromkeys(names)]
 
 
-def tuxstudio_channels(services):
-    return [(channel["id"], channel["name"]) for channel in services.app_state("tuxstudio").get("channels", [])]
+def orbit_channels(services):
+    return [(channel["id"], channel["name"]) for channel in services.app_state("orbit").get("channels", [])]
 
 
-def tuxstudio_scene_state(data, action):
-    scenes = data["tuxstudio"]["scenes"]
+def orbit_scene_state(data, action):
+    scenes = data["orbit"]["scenes"]
     if not find(scenes, "name", action["scene"]):
         return {"missing": True}
-    return {"on": scenes[data["tuxstudio"]["scene"]]["name"] == action["scene"]}
+    return {"on": scenes[data["orbit"]["scene"]]["name"] == action["scene"]}
 
 
-def tuxstudio_source_state(data, action):
-    scene = data["tuxstudio"]["scenes"][data["tuxstudio"]["scene"]]
+def orbit_source_state(data, action):
+    scene = data["orbit"]["scenes"][data["orbit"]["scene"]]
     source = find(scene["sources"], "name", action["source"])
     return {"on": source["visible"]} if source else {"missing": True}
 
 
-def tuxstudio_output_state(key):
+def orbit_output_state(key):
     def state(data, _action):
-        seconds = data["tuxstudio"][key]
+        seconds = data["orbit"][key]
         return {"on": False} if seconds is None else {"on": True, "text": clock(seconds)}
     return state
 
 
-def tuxstudio_output(key, name):
+def orbit_output(key, name):
     def run(services, _action):
-        running = services.tuxstudio.state()[key] is not None
-        services.tuxstudio.send(f"{'stop' if running else 'start'}-{name}")
+        running = services.orbit.state()[key] is not None
+        services.orbit.send(f"{'stop' if running else 'start'}-{name}")
     return run
 
 
-def tuxstudio_mute(services, action):
-    channel = find(services.tuxstudio.state()["channels"], "id", action["channel"])
+def orbit_mute(services, action):
+    channel = find(services.orbit.state()["channels"], "id", action["channel"])
     if channel is None:
         raise Refused(tr("This audio channel isn't in the current scene."))
-    services.tuxstudio.send("unmute" if channel["muted"] else "mute", channel=channel["id"])
+    services.orbit.send("unmute" if channel["muted"] else "mute", channel=channel["id"])
 
 
-def tuxstudio_mute_state(data, action):
-    channel = find(data["tuxstudio"]["channels"], "id", action["channel"])
+def orbit_mute_state(data, action):
+    channel = find(data["orbit"]["channels"], "id", action["channel"])
     return {"on": channel["muted"]} if channel else {"missing": True}
 
 
-def tuxstudio_volume(services, action):
-    channel = find(services.tuxstudio.state()["channels"], "id", action["channel"])
+def orbit_volume(services, action):
+    channel = find(services.orbit.state()["channels"], "id", action["channel"])
     if channel is None:
         raise Refused(tr("This audio channel isn't in the current scene."))
-    services.tuxstudio.send("volume", channel=channel["id"], db=channel["gain"] + float(action["step"]))
+    services.orbit.send("volume", channel=channel["id"], db=channel["gain"] + float(action["step"]))
 
 
-def tuxstudio_volume_state(data, action):
-    channel = find(data["tuxstudio"]["channels"], "id", action["channel"])
+def orbit_volume_state(data, action):
+    channel = find(data["orbit"]["channels"], "id", action["channel"])
     return {"text": decibels(channel["gain"])} if channel else {"missing": True}
 
 
-# TuxPad
+# Meteor
 
 def sounds(services):
-    listed = services.app_state("tuxpad", sounds=True).get("sounds", [])
+    listed = services.app_state("meteor", sounds=True).get("sounds", [])
     listed = sorted(listed, key=lambda sound: (sound["category"].casefold(), sound["title"].casefold()))
     return [(str(sound["id"]), sound["title"], sound["category"]) for sound in listed]
 
 
-# TuxMeeter
+# Equinox
 
 SWITCHES = {"mute": lambda: tr("Mute"), "solo": lambda: tr("Solo"), "monitor": lambda: tr("Listen")}
 
 
 def mixer_channels(services):
-    return [(channel["key"], named(channel)) for channel in services.app_state("tuxmeeter").get("channels", [])]
+    return [(channel["key"], named(channel)) for channel in services.app_state("equinox").get("channels", [])]
 
 
 def mixer_routes(services):
-    channels = services.app_state("tuxmeeter").get("channels", [])
+    channels = services.app_state("equinox").get("channels", [])
     outputs = [channel for channel in channels if "routes" not in channel]
     return [(f"{source['key']}>{target['key']}", f"{named(source)} → {named(target)}")
             for source in channels if "routes" in source for target in outputs]
@@ -173,7 +173,7 @@ def named(channel):
 
 def mixer_switches(services):
     return [(f"{channel['key']}:{switch}", f"{named(channel)}: {label()}")
-            for channel in services.app_state("tuxmeeter").get("channels", [])
+            for channel in services.app_state("equinox").get("channels", [])
             for switch, label in SWITCHES.items() if switch in channel]
 
 
@@ -184,23 +184,23 @@ def split(text, separator):
 
 def mixer_switch(services, action):
     channel, switch = split(action["switch"], ":")
-    services.tuxmeeter.send("switch", channel=channel, switch=switch)
+    services.equinox.send("switch", channel=channel, switch=switch)
 
 
 def mixer_switch_state(data, action):
     key, switch = split(action["switch"], ":")
-    channel = find(data["tuxmeeter"]["channels"], "key", key)
+    channel = find(data["equinox"]["channels"], "key", key)
     return {"on": channel[switch]} if channel and switch in channel else {"missing": True}
 
 
 def mixer_route(services, action):
     channel, bus = split(action["route"], ">")
-    services.tuxmeeter.send("route", channel=channel, bus=bus)
+    services.equinox.send("route", channel=channel, bus=bus)
 
 
 def mixer_route_state(data, action):
     key, bus = split(action["route"], ">")
-    channels = data["tuxmeeter"]["channels"]
+    channels = data["equinox"]["channels"]
     channel = find(channels, "key", key)
     if not channel or not find(channels, "key", bus):
         return {"missing": True}
@@ -208,7 +208,7 @@ def mixer_route_state(data, action):
 
 
 def mixer_gain_state(data, action):
-    channel = find(data["tuxmeeter"]["channels"], "key", action["channel"])
+    channel = find(data["equinox"]["channels"], "key", action["channel"])
     return {"text": decibels(channel["gain"])} if channel else {"missing": True}
 
 
@@ -241,52 +241,52 @@ def media_state(data, _action):
 STEP = Field("step", lambda: tr("Step in dB, negative is quieter"), "number", default=-2)
 
 ACTIONS = {
-    "tuxstudio.scene": Action(
-        "TuxStudio", lambda: tr("Switch scene"), "scene", lambda s, a: s.tuxstudio.send("scene", scene=a["scene"]),
-        ("tuxstudio",), tuxstudio_scene_state,
-        (Field("scene", lambda: tr("Scene"), choices=tuxstudio_scenes, title=True),)),
-    "tuxstudio.source": Action(
-        "TuxStudio", lambda: tr("Show or hide source"), "eye",
-        lambda s, a: s.tuxstudio.send("source", source=a["source"]), ("tuxstudio",), tuxstudio_source_state,
-        (Field("source", lambda: tr("Source"), choices=tuxstudio_sources, title=True),)),
-    "tuxstudio.stream": Action("TuxStudio", lambda: tr("Stream"), "stream", tuxstudio_output("stream", "stream"),
-                               ("tuxstudio",), tuxstudio_output_state("stream")),
-    "tuxstudio.recording": Action(
-        "TuxStudio", lambda: tr("Recording"), "record", tuxstudio_output("recording", "recording"),
-        ("tuxstudio",), tuxstudio_output_state("recording")),
-    "tuxstudio.mute": Action(
-        "TuxStudio", lambda: tr("Mute audio channel"), "mic_off", tuxstudio_mute, ("tuxstudio",), tuxstudio_mute_state,
-        (Field("channel", lambda: tr("Audio channel"), choices=tuxstudio_channels, title=True),)),
-    "tuxstudio.volume": Action(
-        "TuxStudio", lambda: tr("Audio channel louder or quieter"), "fader", tuxstudio_volume,
-        ("tuxstudio",), tuxstudio_volume_state,
-        (Field("channel", lambda: tr("Audio channel"), choices=tuxstudio_channels, title=True), STEP), repeat=True),
+    "orbit.scene": Action(
+        "Orbit", lambda: tr("Switch scene"), "scene", lambda s, a: s.orbit.send("scene", scene=a["scene"]),
+        ("orbit",), orbit_scene_state,
+        (Field("scene", lambda: tr("Scene"), choices=orbit_scenes, title=True),)),
+    "orbit.source": Action(
+        "Orbit", lambda: tr("Show or hide source"), "eye",
+        lambda s, a: s.orbit.send("source", source=a["source"]), ("orbit",), orbit_source_state,
+        (Field("source", lambda: tr("Source"), choices=orbit_sources, title=True),)),
+    "orbit.stream": Action("Orbit", lambda: tr("Stream"), "stream", orbit_output("stream", "stream"),
+                               ("orbit",), orbit_output_state("stream")),
+    "orbit.recording": Action(
+        "Orbit", lambda: tr("Recording"), "record", orbit_output("recording", "recording"),
+        ("orbit",), orbit_output_state("recording")),
+    "orbit.mute": Action(
+        "Orbit", lambda: tr("Mute audio channel"), "mic_off", orbit_mute, ("orbit",), orbit_mute_state,
+        (Field("channel", lambda: tr("Audio channel"), choices=orbit_channels, title=True),)),
+    "orbit.volume": Action(
+        "Orbit", lambda: tr("Audio channel louder or quieter"), "fader", orbit_volume,
+        ("orbit",), orbit_volume_state,
+        (Field("channel", lambda: tr("Audio channel"), choices=orbit_channels, title=True), STEP), repeat=True),
 
-    "tuxpad.play": Action(
-        "TuxPad", lambda: tr("Play sound"), "sound", lambda s, a: s.tuxpad.send("play", id=int(a["sound"])),
-        ("tuxpad",), lambda data, a: {"on": int(a["sound"]) in data["tuxpad"]["playing"]},
+    "meteor.play": Action(
+        "Meteor", lambda: tr("Play sound"), "sound", lambda s, a: s.meteor.send("play", id=int(a["sound"])),
+        ("meteor",), lambda data, a: {"on": int(a["sound"]) in data["meteor"]["playing"]},
         (Field("sound", lambda: tr("Sound"), choices=sounds, title=True),)),
-    "tuxpad.random": Action("TuxPad", lambda: tr("Random sound"), "dice", lambda s, a: s.tuxpad.send("random"),
-                            ("tuxpad",)),
-    "tuxpad.stop": Action("TuxPad", lambda: tr("Stop sounds"), "stop", lambda s, a: s.tuxpad.send("stop"),
-                          ("tuxpad",)),
-    "tuxpad.record": Action(
-        "TuxPad", lambda: tr("Record sound"), "record", lambda s, a: s.tuxpad.send("record"), ("tuxpad",),
-        lambda data, a: {"on": data["tuxpad"]["recording"]}),
-    "tuxpad.listen": Action(
-        "TuxPad", lambda: tr("Hear sounds myself"), "headphones", lambda s, a: s.tuxpad.send("listen"),
-        ("tuxpad",), lambda data, a: {"on": data["tuxpad"]["listen"]}),
+    "meteor.random": Action("Meteor", lambda: tr("Random sound"), "dice", lambda s, a: s.meteor.send("random"),
+                            ("meteor",)),
+    "meteor.stop": Action("Meteor", lambda: tr("Stop sounds"), "stop", lambda s, a: s.meteor.send("stop"),
+                          ("meteor",)),
+    "meteor.record": Action(
+        "Meteor", lambda: tr("Record sound"), "record", lambda s, a: s.meteor.send("record"), ("meteor",),
+        lambda data, a: {"on": data["meteor"]["recording"]}),
+    "meteor.listen": Action(
+        "Meteor", lambda: tr("Hear sounds myself"), "headphones", lambda s, a: s.meteor.send("listen"),
+        ("meteor",), lambda data, a: {"on": data["meteor"]["listen"]}),
 
-    "tuxmeeter.switch": Action(
-        "TuxMeeter", lambda: tr("Mute, solo or listen"), "mic_off", mixer_switch, ("tuxmeeter",), mixer_switch_state,
+    "equinox.switch": Action(
+        "Equinox", lambda: tr("Mute, solo or listen"), "mic_off", mixer_switch, ("equinox",), mixer_switch_state,
         (Field("switch", lambda: tr("Channel"), choices=mixer_switches, title=True),)),
-    "tuxmeeter.route": Action(
-        "TuxMeeter", lambda: tr("Route channel to output"), "route", mixer_route, ("tuxmeeter",), mixer_route_state,
+    "equinox.route": Action(
+        "Equinox", lambda: tr("Route channel to output"), "route", mixer_route, ("equinox",), mixer_route_state,
         (Field("route", lambda: tr("Route"), choices=mixer_routes, title=True),)),
-    "tuxmeeter.gain": Action(
-        "TuxMeeter", lambda: tr("Channel louder or quieter"), "fader",
-        lambda s, a: s.tuxmeeter.send("gain", channel=a["channel"], step=float(a["step"])),
-        ("tuxmeeter",), mixer_gain_state,
+    "equinox.gain": Action(
+        "Equinox", lambda: tr("Channel louder or quieter"), "fader",
+        lambda s, a: s.equinox.send("gain", channel=a["channel"], step=float(a["step"])),
+        ("equinox",), mixer_gain_state,
         (Field("channel", lambda: tr("Channel"), choices=mixer_channels, title=True), STEP), repeat=True),
 
     "media.play": Action("media", lambda: tr("Play/pause"), "play", lambda s, a: s.players.send("play"),
@@ -385,7 +385,7 @@ def describe(action):
         return str(action.get("url", "")).split("//", 1)[-1].removeprefix("www.").split("/")[0]
     if action.get("type") == "keys":
         return "+".join(part.capitalize() for part in str(action.get("keys", "")).split("+"))
-    if action.get("type") == "tuxstudio.mute" and action.get("channel") == "mic":
+    if action.get("type") == "orbit.mute" and action.get("channel") == "mic":
         return tr("Microphone")
     kind = ACTIONS.get(action.get("type"))
     return kind.label() if kind else "?"
@@ -404,14 +404,14 @@ def run(services, action):
     try:
         kind.run(services, action)
     except TooOld:
-        raise DeckError(tr("{app} is too old for TuxDeck. It needs version {version} or newer.",
+        raise DeckError(tr("{app} is too old for Rover. It needs version {version} or newer.",
                            app=app, version=version)) from None
     except NotRunning:
         raise DeckError(tr("{app} isn't running.", app=app)) from None
     except Refused as e:
         raise DeckError(str(e) or tr("That didn't work.")) from None
     except KeyboardError as e:
-        messages = {"access": tr("TuxDeck may not press keys yet. See “Keyboard shortcuts” in the README."),
+        messages = {"access": tr("Rover may not press keys yet. See “Keyboard shortcuts” in the README."),
                     "keys": tr("Your keyboard layout doesn't have this key.")}
         raise DeckError(messages.get(str(e), str(e))) from None
     except MediaError as e:

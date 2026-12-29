@@ -4,10 +4,10 @@ import time
 
 import pytest
 
-from tuxdeck import server as server_module
-from tuxdeck.hub import Hub
-from tuxdeck.pairing import MAX_TRIES, Pairing
-from tuxdeck.server import DeckServer, allowed_host, is_local
+from rover import server as server_module
+from rover.hub import Hub
+from rover.pairing import MAX_TRIES, Pairing
+from rover.server import DeckServer, allowed_host, is_local
 
 
 @pytest.fixture
@@ -56,9 +56,9 @@ def test_page_and_files_are_served(app):
 
 def test_nothing_works_without_pairing(app):
     assert ask(app, "GET", "/api/hello")[1]["paired"] is False
-    for method, path in (("GET", "/api/events"), ("GET", "/api/catalog"), ("GET", "/api/choices?type=tuxstudio.scene"),
+    for method, path in (("GET", "/api/events"), ("GET", "/api/catalog"), ("GET", "/api/choices?type=orbit.scene"),
                          ("POST", "/api/press"), ("POST", "/api/button"), ("POST", "/api/page/add")):
-        response, _ = ask(app, method, path, {} if method == "POST" else None, cookie="tuxdeck=abc.def")
+        response, _ = ask(app, method, path, {} if method == "POST" else None, cookie="rover=abc.def")
         assert response.status == 401, path
 
 
@@ -109,11 +109,11 @@ def test_press(app, deck, programs):
     cookie = pair(app)
     page = deck.pages()[0]
     ask(app, "POST", "/api/button", {"page": page["id"], "slot": 20, "button": {
-        "action": {"type": "tuxstudio.scene", "scene": "Pause", "title": "Pause"}}}, cookie)
+        "action": {"type": "orbit.scene", "scene": "Pause", "title": "Pause"}}}, cookie)
     button = deck.pages()[0]["buttons"][20]
     response, _ = ask(app, "POST", "/api/press", {"id": button["id"]}, cookie)
     assert response.status == 200
-    assert {"command": "scene", "args": {"scene": "Pause"}} in programs["tuxstudio"].requests
+    assert {"command": "scene", "args": {"scene": "Pause"}} in programs["orbit"].requests
     response, answer = ask(app, "POST", "/api/press", {"id": "gone"}, cookie)
     assert response.status == 409 and answer["error"]
 

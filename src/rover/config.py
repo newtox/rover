@@ -12,9 +12,14 @@ from .i18n import tr
 THEMES = ("dark", "light", "system")
 SHAPES = ((2, 3), (2, 4), (3, 4), (3, 5), (4, 6), (4, 8))
 MAX_SIDE = 10
-# TuxStudio and TuxPad had other names when the first decks were made.
-OLD_ACTIONS = {"orbit": "tuxstudio", "soundpad": "tuxpad"}
-OLD_PROGRAMS = {"de.newtox.Orbit.desktop": "de.newtox.TuxStudio.desktop", "soundpad_linux.desktop": "tuxpad.desktop"}
+# The names the other programs had when older decks were made.
+OLD_ACTIONS = {"tuxstudio": "orbit", "soundpad": "meteor", "tuxpad": "meteor", "tuxmeeter": "equinox"}
+OLD_PROGRAMS = {
+    "de.newtox.TuxStudio.desktop": "de.newtox.Orbit.desktop",
+    "soundpad_linux.desktop": "meteor.desktop",
+    "tuxpad.desktop": "meteor.desktop",
+    "tuxmeeter.desktop": "equinox.desktop",
+}
 MAX_PAGES = 20
 MAX_LABEL = 40
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -49,11 +54,11 @@ def new_id():
 def starter_buttons():
     """The buttons of the first page on a fresh install, so there is something to press right away."""
     return [
-        {"action": {"type": "tuxstudio.stream"}, "color": "#ef4b5c"},
-        {"action": {"type": "tuxstudio.recording"}, "color": "#ef4b5c"},
-        {"action": {"type": "tuxstudio.mute", "channel": "mic"}},
-        {"action": {"type": "tuxpad.stop"}},
-        {"action": {"type": "tuxpad.random"}},
+        {"action": {"type": "orbit.stream"}, "color": "#ef4b5c"},
+        {"action": {"type": "orbit.recording"}, "color": "#ef4b5c"},
+        {"action": {"type": "orbit.mute", "channel": "mic"}},
+        {"action": {"type": "meteor.stop"}},
+        {"action": {"type": "meteor.random"}},
         {"action": {"type": "media.previous"}},
         {"action": {"type": "media.play"}},
         {"action": {"type": "media.next"}},

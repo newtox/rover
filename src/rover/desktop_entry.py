@@ -39,7 +39,7 @@ def render(exec_path):
         f"Icon={APP_ID}",
         "Terminal=false",
         "Categories=Utility;AudioVideo;",
-        "Keywords=streamdeck;macro;remote;",
+        "Keywords=streamdeck;macro;remote;tuxdeck;",
         f"StartupWMClass={APP_ID}",
         f"X-AppImage-Version={__version__}",
         "",
@@ -62,7 +62,7 @@ def _refresh():
 
 
 def install(exec_path, icon_source):
-    """Adds TuxDeck to the app menu with its icon. Returns the path of the menu entry."""
+    """Adds Rover to the app menu with its icon. Returns the path of the menu entry."""
     icon_path().parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(icon_source, icon_path())
     entry_path().parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +99,7 @@ def autostart_path():
 
 
 def launch_command():
-    """The command that starts this TuxDeck: the AppImage, the installed program,
+    """The command that starts this Rover: the AppImage, the installed program,
     or Python with this source folder.
     """
     appimage = os.environ.get("APPIMAGE")
@@ -136,7 +136,7 @@ def autostart_enabled():
 
 
 def enable_autostart(command=None):
-    """Starts TuxDeck at login, with the given command or the current one."""
+    """Starts Rover at login, with the given command or the current one."""
     path = autostart_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render_autostart(command or launch_command()), "utf-8")

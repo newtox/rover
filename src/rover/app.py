@@ -7,23 +7,23 @@ import time
 
 from PySide6 import QtCore, QtNetwork, QtWidgets
 
-from . import __version__, desktop_entry, updater
+from . import __version__, desktop_entry, legacy, updater
 from .actions import Services
 from .config import Deck, load_config, save_config
 from .constants import APP_ID, APP_NAME, RUNTIME_DIR
 from .hub import Hub
-from .i18n import tr
+from .i18n import set_language, tr
 from .pairing import Pairing
 from .server import DeckServer
 from .ui.style import apply_theme
 from .ui.tray import Tray
-from .ui.window import MainWindow
+from .ui.window import ICON_PATH, MainWindow
 
 SERVER_NAME = f"{APP_ID}-{os.getuid()}"
 
 
 def acquire_lock():
-    """Takes the lock that allows only one TuxDeck per user.
+    """Takes the lock that allows only one Rover per user.
     Returns the lock's file descriptor, or None if another instance holds it.
     """
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ def listen_for_instances(win):
 
 
 def restart_command(win, argv):
-    """The command and environment to start TuxDeck again, e.g. after an update."""
+    """The command and environment to start Rover again, e.g. after an update."""
     args = [arg for arg in argv[1:] if arg != "--minimized"]
     appimage = win.update_path or os.environ.get("APPIMAGE")
     command = [appimage, *args] if appimage else [sys.executable, "-m", APP_ID, *args]
@@ -115,6 +115,11 @@ def run(argv):
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName(APP_ID)
     app.setApplicationVersion(__version__)
+    if not legacy.stop_old_version():
+        QtWidgets.QMessageBox.critical(None, APP_NAME, tr("{app} is already running.", app=legacy.OLD_NAME))
+        return 1
+    if legacy.take_over_config():
+        set_language(load_config()["language"])
     lock = acquire_lock()
     if lock is None:
         answer = contact_running_instance()
@@ -144,6 +149,7 @@ def run(argv):
         win.tray.show()
     app.setQuitOnLastWindowClosed(win.tray is None)
     instances = listen_for_instances(win)
+    legacy.take_over_entries(ICON_PATH)
     desktop_entry.refresh_autostart()
     if win.tray is None or "--minimized" not in argv:
         win.show()

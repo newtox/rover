@@ -22,7 +22,7 @@ KEY_NAMES = {
 
 
 def shortcut_name(key, modifiers):
-    """The pressed keys as TuxDeck writes them, e.g. "ctrl+shift+m". None if only modifiers are down."""
+    """The pressed keys as Rover writes them, e.g. "ctrl+shift+m". None if only modifiers are down."""
     m = QtCore.Qt.KeyboardModifier
     names = [name for flag, name in ((m.ControlModifier, "ctrl"), (m.ShiftModifier, "shift"), (m.AltModifier, "alt"),
                                      (m.GroupSwitchModifier, "altgr"), (m.MetaModifier, "meta")) if modifiers & flag]

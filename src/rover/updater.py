@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import __version__
 
-REPO = "newtox/tuxdeck"
+REPO = "newtox/rover"
 API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_URL = f"https://github.com/{REPO}/releases/latest"
 CA_FILES = ("/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem")
@@ -74,7 +74,7 @@ def open_url(url, opener=None):
         opener: Replaces urlopen, for tests.
     """
     request = urllib.request.Request(url, headers={
-        "User-Agent": f"TuxDeck/{__version__}",
+        "User-Agent": f"Rover/{__version__}",
         "Accept": "application/vnd.github+json" if url.startswith("https://api.github.com") else "*/*",
     })
     if opener is not None:
@@ -120,7 +120,7 @@ def latest_release(opener=None):
 
 
 def current_appimage():
-    """The path of the running AppImage, or None if TuxDeck doesn't run as an AppImage."""
+    """The path of the running AppImage, or None if Rover doesn't run as an AppImage."""
     path = os.environ.get("APPIMAGE")
     return Path(path) if path else None
 

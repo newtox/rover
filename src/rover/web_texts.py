@@ -5,12 +5,12 @@ def web_texts():
     """The texts of the page on the device, in the app's language."""
     return {
         "connect": tr("Connect this device"),
-        "pin_hint": tr("On your PC, open TuxDeck and click “Connect device”. Enter the PIN it shows."),
+        "pin_hint": tr("On your PC, open Rover and click “Connect device”. Enter the PIN it shows."),
         "pin": tr("PIN"),
         "name": tr("Name of this device"),
         "connect_button": tr("Connect"),
         "wrong": tr("Wrong PIN."),
-        "closed": tr("Click “Connect device” in TuxDeck on your PC first."),
+        "closed": tr("Click “Connect device” in Rover on your PC first."),
         "locked": tr("Too many wrong PINs. Wait a minute and get a new one."),
         "offline": tr("No connection to your PC. Trying again …"),
         "edit": tr("Edit"),

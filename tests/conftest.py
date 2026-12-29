@@ -8,11 +8,11 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from tuxdeck.actions import Services  # noqa: E402
-from tuxdeck.clients import TuxMeeter, TuxPad, TuxStudio  # noqa: E402
-from tuxdeck.config import Deck, normalize  # noqa: E402
+from rover.actions import Services  # noqa: E402
+from rover.clients import Equinox, Meteor, Orbit  # noqa: E402
+from rover.config import Deck, normalize  # noqa: E402
 
-TUXSTUDIO = {
+ORBIT = {
     "version": "0.7.0", "scene": 0, "stream": None, "recording": 75,
     "scenes": [
         {"name": "Game", "sources": [{"id": "i1", "name": "Webcam", "visible": True}]},
@@ -20,10 +20,10 @@ TUXSTUDIO = {
     ],
     "channels": [{"id": "mic", "name": "Mic", "muted": False, "gain": -3.0}],
 }
-TUXPAD = {"version": "0.10.0", "playing": [7], "recording": False, "listen": True,
+METEOR = {"version": "0.10.0", "playing": [7], "recording": False, "listen": True,
             "sounds": [{"id": 7, "title": "Bruh", "category": "Memes", "color": ""},
                        {"id": 8, "title": "Airhorn", "category": "Memes", "color": ""}]}
-TUXMEETER = {"ok": True, "channels": [
+EQUINOX = {"ok": True, "channels": [
     {"key": "HW1", "name": "Rode", "gain": 0.0, "mute": True, "solo": False, "monitor": False, "routes": ["B1"]},
     {"key": "B1", "name": "B1", "gain": -6.0, "mute": False, "monitor": False},
 ]}
@@ -78,16 +78,16 @@ class FakePlayers:
 
 @pytest.fixture
 def programs(tmp_path, monkeypatch):
-    """TuxStudio, TuxPad and TuxMeeter as fakes on real sockets."""
-    paths = {cls: tmp_path / cls.__name__ for cls in (TuxStudio, TuxPad, TuxMeeter)}
+    """Orbit, Meteor and Equinox as fakes on real sockets."""
+    paths = {cls: tmp_path / cls.__name__ for cls in (Orbit, Meteor, Equinox)}
     for cls, path in paths.items():
         monkeypatch.setattr(cls, "path", lambda _self, path=path: path)
-    tuxstudio = copy.deepcopy(TUXSTUDIO)
+    orbit = copy.deepcopy(ORBIT)
     fakes = {
-        "tuxstudio": FakeProgram(paths[TuxStudio], lambda r: {"ok": True, "message": "", "data": tuxstudio}
+        "orbit": FakeProgram(paths[Orbit], lambda r: {"ok": True, "message": "", "data": orbit}
                              if r["command"] == "state" else {"ok": True, "message": "done"}),
-        "tuxpad": FakeProgram(paths[TuxPad], lambda r: TUXPAD if r["cmd"] == "status" else None),
-        "tuxmeeter": FakeProgram(paths[TuxMeeter], lambda r: TUXMEETER),
+        "meteor": FakeProgram(paths[Meteor], lambda r: METEOR if r["cmd"] == "status" else None),
+        "equinox": FakeProgram(paths[Equinox], lambda r: EQUINOX),
     }
     yield fakes
     for fake in fakes.values():

@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=TuxDeck
+Name=Rover
 GenericName=Stream Deck
 Comment=Your phone as a stream deck
 Comment[de]=Dein Handy als Stream Deck
-Exec=tuxdeck
-Icon=tuxdeck
+Exec=rover
+Icon=rover
 Terminal=false
 Categories=Utility;AudioVideo;
-Keywords=streamdeck;macro;remote;
-StartupWMClass=tuxdeck
+Keywords=streamdeck;macro;remote;tuxdeck;
+StartupWMClass=rover

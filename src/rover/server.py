@@ -16,6 +16,7 @@ from .constants import RESOURCES, WEB_DIR
 from .i18n import current_language, tr
 from .web_texts import web_texts
 
+# Keeps the name from before the program was renamed, so paired devices stay signed in.
 COOKIE = "tuxdeck"
 COOKIE_DAYS = 400
 MAX_BODY = 32 * 1024
@@ -71,7 +72,7 @@ def allowed_host(header):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "TuxDeck"
+    server_version = "Rover"
     sys_version = ""
     protocol_version = "HTTP/1.1"
     timeout = 20
@@ -284,7 +285,7 @@ class DeckServer:
             self.http.server_close()
             self.http = None
             raise
-        threading.Thread(target=self.http.serve_forever, name="tuxdeck-server", daemon=True).start()
+        threading.Thread(target=self.http.serve_forever, name="rover-server", daemon=True).start()
 
     def stop(self):
         """Stops the server and disconnects all devices."""

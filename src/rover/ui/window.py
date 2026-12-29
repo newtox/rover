@@ -19,7 +19,7 @@ from .style import apply_theme
 from .update import Updater
 
 ICON_PATH = RESOURCES / "icon.png"
-REPO_URL = "https://github.com/newtox/tuxdeck"
+REPO_URL = "https://github.com/newtox/rover"
 
 
 class Bridge(QtCore.QObject):
@@ -498,7 +498,7 @@ class MainWindow(QtWidgets.QMainWindow):
             QtWidgets.QApplication.quit()
 
     def set_autostart(self, on):
-        """Adds or removes TuxDeck from the desktop's autostart."""
+        """Adds or removes Rover from the desktop's autostart."""
         try:
             if on:
                 desktop_entry.enable_autostart()

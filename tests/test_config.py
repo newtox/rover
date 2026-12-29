@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from tuxdeck import config
-from tuxdeck.config import SLOTS, Deck, DeckError, normalize
+from rover import config
+from rover.config import SLOTS, Deck, DeckError, normalize
 
 
 def filled(page):
@@ -91,10 +91,12 @@ def test_grids_of_any_size(deck):
             deck.set_shape(*shape)
 
 
-def test_buttons_from_before_the_programs_were_renamed():
-    old = [{"type": "orbit.scene", "scene": "Game"}, {"type": "soundpad.play", "sound": "7"},
-           {"type": "program", "program": "de.newtox.Orbit.desktop"}, {"type": "media.play"}]
+@pytest.mark.parametrize("prefix", [("orbit", "soundpad", "equinox"), ("tuxstudio", "tuxpad", "tuxmeeter")])
+@pytest.mark.parametrize("entry", ["soundpad_linux.desktop", "tuxpad.desktop"])
+def test_buttons_from_before_the_programs_were_renamed(prefix, entry):
+    old = [{"type": f"{prefix[0]}.scene", "scene": "Game"}, {"type": f"{prefix[1]}.play", "sound": "7"},
+           {"type": f"{prefix[2]}.switch"}, {"type": "program", "program": entry}, {"type": "media.play"}]
     cfg = normalize({"pages": [{"name": "A", "buttons": [{"action": action} for action in old]}]})
     assert [button["action"] for button in cfg["pages"][0]["buttons"] if button] == [
-        {"type": "tuxstudio.scene", "scene": "Game"}, {"type": "tuxpad.play", "sound": "7"},
-        {"type": "program", "program": "de.newtox.TuxStudio.desktop"}, {"type": "media.play"}]
+        {"type": "orbit.scene", "scene": "Game"}, {"type": "meteor.play", "sound": "7"},
+        {"type": "equinox.switch"}, {"type": "program", "program": "meteor.desktop"}, {"type": "media.play"}]

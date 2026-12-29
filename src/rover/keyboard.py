@@ -180,7 +180,7 @@ class Keyboard:
             fcntl.ioctl(fd, UI_SET_EVBIT, EV_KEY)
             for code in range(1, 249):
                 fcntl.ioctl(fd, UI_SET_KEYBIT, code)
-            fcntl.ioctl(fd, UI_DEV_SETUP, struct.pack("HHHH80sI", BUS_USB, 0x1209, 0x7D3C, 1, b"TuxDeck keyboard", 0))
+            fcntl.ioctl(fd, UI_DEV_SETUP, struct.pack("HHHH80sI", BUS_USB, 0x1209, 0x7D3C, 1, b"Rover keyboard", 0))
             fcntl.ioctl(fd, UI_DEV_CREATE)
         except OSError as e:
             os.close(fd)

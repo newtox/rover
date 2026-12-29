@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from tuxdeck import updater
+from rover import updater
 
 PAYLOAD = b"\x7fELF" + b"x" * 1000
 
@@ -14,12 +14,12 @@ class FakeResponse(io.BytesIO):
 
 
 def release_json(version="9.9.9", payload=PAYLOAD, digest=True):
-    asset = {"name": f"TuxDeck-{version}-x86_64.AppImage", "browser_download_url": "https://example/app",
+    asset = {"name": f"Rover-{version}-x86_64.AppImage", "browser_download_url": "https://example/app",
              "size": len(payload)}
     if digest:
         asset["digest"] = "sha256:" + hashlib.sha256(payload).hexdigest()
     return {"tag_name": f"v{version}", "body": "Notes", "html_url": "https://example/release",
-            "assets": [{"name": "tuxdeck-9.9.9.tar.gz"}, asset]}
+            "assets": [{"name": "rover-9.9.9.tar.gz"}, asset]}
 
 
 @pytest.mark.parametrize(("a", "b", "newer"), [
@@ -34,7 +34,7 @@ def test_latest_release_parses_the_appimage_asset():
     data = json.dumps(release_json()).encode()
     release = updater.latest_release(opener=lambda request: FakeResponse(data))
     assert release.version == "9.9.9"
-    assert release.asset_name == "TuxDeck-9.9.9-x86_64.AppImage"
+    assert release.asset_name == "Rover-9.9.9-x86_64.AppImage"
     assert release.sha256 == hashlib.sha256(PAYLOAD).hexdigest()
     assert release.notes == "Notes"
 
@@ -48,13 +48,13 @@ def test_latest_release_wraps_network_errors():
 
 
 def test_download_replaces_versioned_appimage(tmp_path):
-    current = tmp_path / f"TuxDeck-{updater.__version__}-x86_64.AppImage"
+    current = tmp_path / f"Rover-{updater.__version__}-x86_64.AppImage"
     current.write_bytes(b"old")
     release = updater.parse_release(release_json())
     seen = []
     path = updater.download(release, current, lambda d, t: seen.append((d, t)),
                             opener=lambda request: FakeResponse(PAYLOAD))
-    assert path == tmp_path / "TuxDeck-9.9.9-x86_64.AppImage"
+    assert path == tmp_path / "Rover-9.9.9-x86_64.AppImage"
     assert path.read_bytes() == PAYLOAD
     assert path.stat().st_mode & 0o111
     assert not current.exists()
@@ -62,7 +62,7 @@ def test_download_replaces_versioned_appimage(tmp_path):
 
 
 def test_download_keeps_unversioned_name(tmp_path):
-    current = tmp_path / "TuxDeck.AppImage"
+    current = tmp_path / "Rover.AppImage"
     current.write_bytes(b"old")
     release = updater.parse_release(release_json(digest=False))
     path = updater.download(release, current, opener=lambda request: FakeResponse(PAYLOAD))
@@ -71,7 +71,7 @@ def test_download_keeps_unversioned_name(tmp_path):
 
 
 def test_download_rejects_wrong_checksum(tmp_path):
-    current = tmp_path / "TuxDeck.AppImage"
+    current = tmp_path / "Rover.AppImage"
     current.write_bytes(b"old")
     release = updater.parse_release(release_json())
     release.sha256 = "0" * 64
@@ -82,7 +82,7 @@ def test_download_rejects_wrong_checksum(tmp_path):
 
 
 def test_download_can_be_cancelled(tmp_path):
-    current = tmp_path / "TuxDeck.AppImage"
+    current = tmp_path / "Rover.AppImage"
     current.write_bytes(b"old")
     release = updater.parse_release(release_json())
     with pytest.raises(updater.Cancelled):

@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from tuxdeck import i18n
+from rover import i18n
 
-SRC = Path(__file__).parent.parent / "src" / "tuxdeck"
+SRC = Path(__file__).parent.parent / "src" / "rover"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 

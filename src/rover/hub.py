@@ -28,7 +28,7 @@ class Hub:
         self.wake = threading.Event()
         self.stopped = threading.Event()
         self.paused = {}
-        self.thread = threading.Thread(target=self._loop, name="tuxdeck-hub", daemon=True)
+        self.thread = threading.Thread(target=self._loop, name="rover-hub", daemon=True)
         deck.listeners.append(self.wake.set)
 
     def start(self):
@@ -63,7 +63,7 @@ class Hub:
 
     def _ask(self, app):
         """The state of one of the three programs, or None. A version that's too old is asked only once per
-        start, because an old TuxMeeter opens its window for every request it doesn't know.
+        start, because an old Equinox opens its window for every request it doesn't know.
         """
         marker = self._marker(app)
         if marker is None:

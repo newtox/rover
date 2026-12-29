@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>tuxdeck</id>
-  <name>TuxDeck</name>
+  <id>rover</id>
+  <name>Rover</name>
   <summary>Your phone as a stream deck</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>CC-BY-NC-SA-4.0</project_license>
   <description>
     <p>
       Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Its browser shows
-      buttons that switch scenes in TuxStudio, play sounds in TuxPad, mute channels in TuxMeeter,
+      buttons that switch scenes in Orbit, play sounds in Meteor, mute channels in Equinox,
       open programs, control music and press keyboard shortcuts.
     </p>
   </description>
-  <launchable type="desktop-id">tuxdeck.desktop</launchable>
-  <url type="homepage">https://github.com/newtox/tuxdeck</url>
+  <launchable type="desktop-id">rover.desktop</launchable>
+  <url type="homepage">https://github.com/newtox/rover</url>
   <developer id="io.github.newtox">
     <name>Justin</name>
   </developer>

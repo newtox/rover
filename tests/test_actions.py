@@ -2,25 +2,25 @@ import time
 
 import pytest
 
-from tuxdeck import actions, keyboard, media, programs
-from tuxdeck.actions import ACTIONS, check, choices, describe, run
-from tuxdeck.config import DeckError, clean_button
-from tuxdeck.hub import Hub
-from tuxdeck.ui.icons import KEY_ICONS
+from rover import actions, keyboard, media, programs
+from rover.actions import ACTIONS, check, choices, describe, run
+from rover.config import DeckError, clean_button
+from rover.hub import Hub
+from rover.ui.icons import KEY_ICONS
 
 
 def test_every_action_has_an_icon_a_name_and_known_sources():
-    known = {"tuxstudio", "tuxpad", "tuxmeeter", "media", "volume", "output", "input"}
+    known = {"orbit", "meteor", "equinox", "media", "volume", "output", "input"}
     for name, kind in ACTIONS.items():
         assert kind.icon in KEY_ICONS, name
         assert kind.label() and set(kind.sources) <= known, name
 
 
 @pytest.mark.parametrize("action", [
-    {"type": "nope"}, {"type": "tuxstudio.scene"}, {"type": "tuxstudio.scene", "scene": " "}, {"type": "link", "url": "https://"},
+    {"type": "nope"}, {"type": "orbit.scene"}, {"type": "orbit.scene", "scene": " "}, {"type": "link", "url": "https://"},
     {"type": "link", "url": "file:///etc/passwd"}, {"type": "link", "url": "javascript:alert(1)"},
     {"type": "keys", "keys": "ctrl+"}, {"type": "keys", "keys": "hyper+x"},
-    {"type": "tuxstudio.volume", "channel": "mic", "step": "loud"},
+    {"type": "orbit.volume", "channel": "mic", "step": "loud"},
 ])
 def test_incomplete_or_dangerous_actions_are_refused(action):
     with pytest.raises(DeckError):
@@ -28,37 +28,37 @@ def test_incomplete_or_dangerous_actions_are_refused(action):
 
 
 def test_check_keeps_only_what_the_action_needs():
-    assert check({"type": "tuxstudio.scene", "scene": "Game", "title": "Game", "evil": 1}) == {
-        "type": "tuxstudio.scene", "scene": "Game", "title": "Game"}
-    assert check({"type": "tuxstudio.volume", "channel": "mic", "step": "-1,5"})["step"] == -1.5
+    assert check({"type": "orbit.scene", "scene": "Game", "title": "Game", "evil": 1}) == {
+        "type": "orbit.scene", "scene": "Game", "title": "Game"}
+    assert check({"type": "orbit.volume", "channel": "mic", "step": "-1,5"})["step"] == -1.5
 
 
 def test_labels():
-    assert describe({"type": "tuxstudio.scene", "scene": "Game", "title": "Game"}) == "Game"
+    assert describe({"type": "orbit.scene", "scene": "Game", "title": "Game"}) == "Game"
     assert describe({"type": "link", "url": "https://www.twitch.tv/newtox_"}) == "twitch.tv"
     assert describe({"type": "keys", "keys": "ctrl+shift+m"}) == "Ctrl+Shift+M"
     assert describe({"type": "gone"}) == "?"
 
 
 def test_choices_come_from_the_programs(programs, services):
-    assert choices(services, "tuxstudio.scene", "scene") == [{"value": "Game", "text": "Game"},
+    assert choices(services, "orbit.scene", "scene") == [{"value": "Game", "text": "Game"},
                                                          {"value": "Pause", "text": "Pause"}]
-    assert choices(services, "tuxpad.play", "sound")[0] == {"value": "8", "text": "Airhorn", "group": "Memes"}
-    assert {"value": "HW1:solo", "text": "HW1 · Rode: Solo"} in choices(services, "tuxmeeter.switch", "switch")
-    assert choices(services, "tuxmeeter.route", "route") == [{"value": "HW1>B1", "text": "HW1 · Rode → B1"}]
-    assert choices(services, "tuxstudio.scene", "nope") == [] and choices(services, None, None) == []
+    assert choices(services, "meteor.play", "sound")[0] == {"value": "8", "text": "Airhorn", "group": "Memes"}
+    assert {"value": "HW1:solo", "text": "HW1 · Rode: Solo"} in choices(services, "equinox.switch", "switch")
+    assert choices(services, "equinox.route", "route") == [{"value": "HW1>B1", "text": "HW1 · Rode → B1"}]
+    assert choices(services, "orbit.scene", "nope") == [] and choices(services, None, None) == []
 
 
 @pytest.mark.parametrize("action, program, request_", [
-    ({"type": "tuxstudio.scene", "scene": "Pause"}, "tuxstudio", {"command": "scene", "args": {"scene": "Pause"}}),
-    ({"type": "tuxstudio.stream"}, "tuxstudio", {"command": "start-stream", "args": {}}),
-    ({"type": "tuxstudio.recording"}, "tuxstudio", {"command": "stop-recording", "args": {}}),
-    ({"type": "tuxstudio.mute", "channel": "mic"}, "tuxstudio", {"command": "mute", "args": {"channel": "mic"}}),
-    ({"type": "tuxstudio.volume", "channel": "mic", "step": -2}, "tuxstudio",
+    ({"type": "orbit.scene", "scene": "Pause"}, "orbit", {"command": "scene", "args": {"scene": "Pause"}}),
+    ({"type": "orbit.stream"}, "orbit", {"command": "start-stream", "args": {}}),
+    ({"type": "orbit.recording"}, "orbit", {"command": "stop-recording", "args": {}}),
+    ({"type": "orbit.mute", "channel": "mic"}, "orbit", {"command": "mute", "args": {"channel": "mic"}}),
+    ({"type": "orbit.volume", "channel": "mic", "step": -2}, "orbit",
      {"command": "volume", "args": {"channel": "mic", "db": -5.0}}),
-    ({"type": "tuxpad.play", "sound": "7"}, "tuxpad", {"cmd": "play", "id": 7}),
-    ({"type": "tuxmeeter.route", "route": "HW1>B1"}, "tuxmeeter", {"command": "route", "channel": "HW1", "bus": "B1"}),
-    ({"type": "tuxmeeter.gain", "channel": "B1", "step": 2}, "tuxmeeter",
+    ({"type": "meteor.play", "sound": "7"}, "meteor", {"cmd": "play", "id": 7}),
+    ({"type": "equinox.route", "route": "HW1>B1"}, "equinox", {"command": "route", "channel": "HW1", "bus": "B1"}),
+    ({"type": "equinox.gain", "channel": "B1", "step": 2}, "equinox",
      {"command": "gain", "channel": "B1", "step": 2.0}),
 ])
 def test_actions_send_the_right_request(programs, services, action, program, request_):
@@ -70,10 +70,10 @@ def test_actions_send_the_right_request(programs, services, action, program, req
 
 
 def test_errors_say_what_is_wrong(services, tmp_path, monkeypatch):
-    from tuxdeck.clients import TuxStudio
-    monkeypatch.setattr(TuxStudio, "path", lambda self: tmp_path / "nothing")
-    with pytest.raises(DeckError, match="TuxStudio isn't running"):
-        run(services, {"type": "tuxstudio.stream"})
+    from rover.clients import Orbit
+    monkeypatch.setattr(Orbit, "path", lambda self: tmp_path / "nothing")
+    with pytest.raises(DeckError, match="Orbit isn't running"):
+        run(services, {"type": "orbit.stream"})
     monkeypatch.setattr(actions.keyboard, "current_layout", lambda: ("de", ""))
     services.keyboard = keyboard.Keyboard(str(tmp_path / "uinput"))
     with pytest.raises(DeckError, match="README"):
@@ -94,30 +94,30 @@ def test_states_show_what_is_on(programs, services, deck, monkeypatch):
     monkeypatch.setattr(media, "muted", lambda kind: kind == "source")
     monkeypatch.setattr(media, "volume", lambda: 42)
     _hub, found = states(
-        deck, services, {"type": "tuxstudio.scene", "scene": "Game"}, {"type": "tuxstudio.scene", "scene": "Old"},
-        {"type": "tuxstudio.source", "source": "Webcam"}, {"type": "tuxstudio.recording"},
-        {"type": "tuxpad.play", "sound": "7"}, {"type": "tuxmeeter.switch", "switch": "HW1:mute"},
-        {"type": "tuxmeeter.route", "route": "HW1>B1"}, {"type": "media.play"}, {"type": "volume.up"},
+        deck, services, {"type": "orbit.scene", "scene": "Game"}, {"type": "orbit.scene", "scene": "Old"},
+        {"type": "orbit.source", "source": "Webcam"}, {"type": "orbit.recording"},
+        {"type": "meteor.play", "sound": "7"}, {"type": "equinox.switch", "switch": "HW1:mute"},
+        {"type": "equinox.route", "route": "HW1>B1"}, {"type": "media.play"}, {"type": "volume.up"},
         {"type": "volume.mic"}, {"type": "page", "page": "x"})
     assert found == [{"on": True}, {"missing": True}, {"on": True}, {"on": True, "text": "1:15"}, {"on": True},
                      {"on": True}, {"on": True}, {"on": True, "text": "Song"}, {"text": "42 %"}, {"on": True}, {}]
 
 
 def test_closed_programs_gray_out_their_buttons(services, deck, tmp_path, monkeypatch):
-    from tuxdeck.clients import TuxStudio
-    monkeypatch.setattr(TuxStudio, "path", lambda self: tmp_path / "nothing")
-    assert states(deck, services, {"type": "tuxstudio.stream"})[1] == [{"missing": True}]
+    from rover.clients import Orbit
+    monkeypatch.setattr(Orbit, "path", lambda self: tmp_path / "nothing")
+    assert states(deck, services, {"type": "orbit.stream"})[1] == [{"missing": True}]
 
 
 def test_an_old_program_is_only_asked_once(programs, services, deck):
-    # TuxMeeter before 0.9.0 shows its window for everything it doesn't understand.
-    programs["tuxmeeter"].answer = lambda request: b"shown\n"
-    hub, found = states(deck, services, {"type": "tuxmeeter.switch", "switch": "HW1:mute"})
+    # Equinox before 0.9.0 shows its window for everything it doesn't understand.
+    programs["equinox"].answer = lambda request: b"shown\n"
+    hub, found = states(deck, services, {"type": "equinox.switch", "switch": "HW1:mute"})
     hub.refresh()
     hub.refresh()
-    assert found == [{"missing": True}] and len(programs["tuxmeeter"].requests) == 1
-    with pytest.raises(DeckError, match="0.9.0"):
-        run(services, {"type": "tuxmeeter.switch", "switch": "HW1:mute"})
+    assert found == [{"missing": True}] and len(programs["equinox"].requests) == 1
+    with pytest.raises(DeckError, match="0.10.0"):
+        run(services, {"type": "equinox.switch", "switch": "HW1:mute"})
 
 
 def test_only_needed_programs_are_asked(programs, services, deck):
@@ -125,8 +125,8 @@ def test_only_needed_programs_are_asked(programs, services, deck):
     for slot, button in enumerate(page["buttons"]):
         if button:
             deck.set_button(page["id"], slot, None)
-    states(deck, services, {"type": "tuxpad.stop"})
-    assert programs["tuxpad"].requests and not programs["tuxstudio"].requests
+    states(deck, services, {"type": "meteor.stop"})
+    assert programs["meteor"].requests and not programs["orbit"].requests
 
 
 # Keyboard
@@ -187,10 +187,10 @@ def test_started_programs_get_the_original_environment(monkeypatch):
     monkeypatch.setenv("APPDIR", "/tmp/.mount_x")
     monkeypatch.setenv("LD_LIBRARY_PATH", "/tmp/.mount_x/lib")
     monkeypatch.setenv("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
-    monkeypatch.setenv("TUXDECK_PLATFORMTHEME", "unset")
+    monkeypatch.setenv("ROVER_PLATFORMTHEME", "unset")
     env = programs.child_environment()
-    assert not {"APPDIR", "LD_LIBRARY_PATH", "QT_QPA_PLATFORMTHEME", "TUXDECK_PLATFORMTHEME"} & env.keys()
-    monkeypatch.setenv("TUXDECK_PLATFORMTHEME", "qt6ct")
+    assert not {"APPDIR", "LD_LIBRARY_PATH", "QT_QPA_PLATFORMTHEME", "ROVER_PLATFORMTHEME"} & env.keys()
+    monkeypatch.setenv("ROVER_PLATFORMTHEME", "qt6ct")
     assert programs.child_environment()["QT_QPA_PLATFORMTHEME"] == "qt6ct"
 
 

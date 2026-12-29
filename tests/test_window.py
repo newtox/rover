@@ -4,14 +4,14 @@ import time
 import pytest
 from PySide6 import QtCore, QtTest, QtWidgets
 
-from tuxdeck.hub import Hub
-from tuxdeck.pairing import Pairing
-from tuxdeck.server import DeckServer
-from tuxdeck.ui import window as window_module
-from tuxdeck.ui.button_dialog import ButtonDialog
-from tuxdeck.ui.grid_dialog import GridDialog
-from tuxdeck.ui.style import apply_theme
-from tuxdeck.ui.window import MainWindow
+from rover.hub import Hub
+from rover.pairing import Pairing
+from rover.server import DeckServer
+from rover.ui import window as window_module
+from rover.ui.button_dialog import ButtonDialog
+from rover.ui.grid_dialog import GridDialog
+from rover.ui.style import apply_theme
+from rover.ui.window import MainWindow
 
 
 def wait_for(check):
@@ -52,7 +52,7 @@ def choose(dialog, action):
 
 def test_new_button_from_the_editor(window, monkeypatch):
     def fill(dialog):
-        choose(dialog, "tuxpad.play")
+        choose(dialog, "meteor.play")
         chooser = dialog.inputs["sound"]
         wait_for(lambda: chooser.list.count() == 2)
         chooser.list.setCurrentRow(0)
@@ -65,14 +65,14 @@ def test_new_button_from_the_editor(window, monkeypatch):
     slot = buttons(window).index(None)
     window.grid.keys[slot].clicked.emit(slot)
     button = buttons(window)[slot]
-    assert button["action"] == {"type": "tuxpad.play", "sound": "8", "title": "Airhorn"}
+    assert button["action"] == {"type": "meteor.play", "sound": "8", "title": "Airhorn"}
     assert (button["label"], button["icon"]) == ("Horn", "star")
 
 
 def test_editor_keeps_a_choice_whose_program_is_closed(window, programs, services):
-    programs["tuxpad"].close()
+    programs["meteor"].close()
     button = {"id": "x", "label": "", "icon": "🎉", "color": "#8b6cff",
-              "action": {"type": "tuxpad.play", "sound": "8", "title": "Airhorn"}}
+              "action": {"type": "meteor.play", "sound": "8", "title": "Airhorn"}}
     dialog = ButtonDialog(window, services, window.deck.pages(), button)
     wait_for(lambda: dialog.inputs["sound"].list.count() == 1)
     dialog._save()
@@ -134,7 +134,7 @@ def test_a_click_presses_and_edits_only_while_editing(window, monkeypatch, progr
     pressed, edited = [], []
     monkeypatch.setattr(window.hub, "press", pressed.append)
     monkeypatch.setattr(ButtonDialog, "exec", lambda dialog: edited.append(dialog.button["id"]) or 0)
-    slot = next(i for i, b in enumerate(buttons(window)) if b and b["action"]["type"] == "tuxpad.random")
+    slot = next(i for i, b in enumerate(buttons(window)) if b and b["action"]["type"] == "meteor.random")
     key, button = window.grid.keys[slot], buttons(window)[slot]
     QtTest.QTest.mouseClick(key, QtCore.Qt.MouseButton.LeftButton)
     wait_for(lambda: pressed == [button["id"]] and not window.running)

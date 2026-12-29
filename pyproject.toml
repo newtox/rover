@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuxdeck"
+dynamic = ["version"]
+description = "Turns your phone into a stream deck for your Linux PC"
+readme = "README.md"
+license = "CC-BY-NC-SA-4.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Justin", email = "justin.lys26@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["PySide6-Essentials", "jeepney>=0.7", "segno>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/newtox/tuxdeck"
+Issues = "https://github.com/newtox/tuxdeck/issues"
+
+[project.gui-scripts]
+tuxdeck = "tuxdeck.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "tuxdeck.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tuxdeck = ["locales/*.json", "resources/*", "web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008"]

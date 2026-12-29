@@ -2,8 +2,6 @@
 
 Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Open a page in its browser, scan a code once, and you have buttons that switch scenes in [Orbit](https://github.com/newtox/orbit), play sounds in [Meteor](https://github.com/newtox/meteor), mute channels in [Equinox](https://github.com/newtox/equinox), open programs, control your music and press keyboard shortcuts.
 
-> Rover was called TuxDeck up to version 0.1. See [Coming from TuxDeck](#coming-from-tuxdeck).
->
 > **Linux only.** The PC part runs on Linux. The device needs nothing but a browser.
 >
 > Unofficial project, not affiliated with Elgato.
@@ -22,6 +20,14 @@ Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Ope
 - Start at login, tray icon, dark, light and system theme with five accent colors
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 - English and German interface
+
+## Related programs
+
+Rover is part of a set of programs for streaming on Linux. Each of them works on its own, and Rover has buttons for all of them:
+
+- [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
+- [Meteor](https://github.com/newtox/meteor): a soundboard that plays into your microphone
+- [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
 
 ## Requirements
 
@@ -59,14 +65,6 @@ The script installs missing packages with `dnf`, copies the program to `~/.local
 ```bash
 PYTHONPATH=src python3 -m rover
 ```
-
-### Coming from TuxDeck
-
-Rover copies your buttons, paired devices and settings from `~/.config/tuxdeck` on its first start. The old folder stays as a backup. If TuxDeck is still running, it quits by itself.
-
-- With `install.sh`, the old program and its menu entry are replaced. The command `tuxdeck` keeps working
-- The AppImage replaces the old menu entry. After an update from TuxDeck, the file keeps its old name; you can rename it
-- Your devices stay paired. If you put the page on the home screen, add it again to get the new name and icon
 
 ## Connecting a device
 

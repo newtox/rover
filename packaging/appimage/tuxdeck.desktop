@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=TuxDeck
+GenericName=Stream Deck
+Comment=Your phone as a stream deck
+Comment[de]=Dein Handy als Stream Deck
+Exec=tuxdeck
+Icon=tuxdeck
+Terminal=false
+Categories=Utility;AudioVideo;
+Keywords=streamdeck;macro;remote;
+StartupWMClass=tuxdeck

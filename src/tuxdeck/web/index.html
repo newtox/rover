@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#17181f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TuxDeck">
+<title>TuxDeck</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="bar" hidden>
+  <nav id="tabs"></nav>
+  <button id="page-menu" class="tool" hidden></button>
+  <button id="edit" class="tool" hidden></button>
+  <button id="fullscreen" class="tool"></button>
+</header>
+<main id="grid" hidden></main>
+<section id="pair" hidden></section>
+<div id="offline" role="status" hidden></div>
+<div id="toast" role="status"></div>
+<dialog id="dialog"></dialog>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+from .i18n import tr
+
+
+def web_texts():
+    """The texts of the page on the device, in the app's language."""
+    return {
+        "connect": tr("Connect this device"),
+        "pin_hint": tr("On your PC, open TuxDeck and click “Connect device”. Enter the PIN it shows."),
+        "pin": tr("PIN"),
+        "name": tr("Name of this device"),
+        "connect_button": tr("Connect"),
+        "wrong": tr("Wrong PIN."),
+        "closed": tr("Click “Connect device” in TuxDeck on your PC first."),
+        "locked": tr("Too many wrong PINs. Wait a minute and get a new one."),
+        "offline": tr("No connection to your PC. Trying again …"),
+        "edit": tr("Edit"),
+        "done": tr("Done"),
+        "fullscreen": tr("Fullscreen"),
+        "new_button": tr("New button"),
+        "edit_button": tr("Edit button"),
+        "action": tr("Action"),
+        "label": tr("Label"),
+        "label_hint": tr("Empty: chosen automatically"),
+        "icon": tr("Icon"),
+        "emoji": tr("Or an emoji"),
+        "color": tr("Color"),
+        "save": tr("Save"),
+        "cancel": tr("Cancel"),
+        "delete": tr("Delete"),
+        "choose": tr("Choose …"),
+        "nothing": tr("Nothing to choose. Is the program running?"),
+        "loading": tr("Loading …"),
+        "search": tr("Search …"),
+        "no_match": tr("Nothing found."),
+        "keys_hint": tr("For example: ctrl+shift+m, f13 or meta+d"),
+        "new_page": tr("New page"),
+        "page_name": tr("Name of the page"),
+        "rename_page": tr("Rename page"),
+        "delete_page": tr("Delete page"),
+        "delete_page_question": tr("Delete this page with all its buttons?"),
+        "move_hint": tr("Tap to edit, drag to move."),
+        "failed": tr("That didn't work."),
+    }

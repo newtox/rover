@@ -19,7 +19,7 @@ Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Ope
 - 47 icons, any emoji and any color
 - **Paired by QR code**: only devices that entered your PIN can use the deck, and you can remove them or only let them press
 - Several devices at once, changes show up everywhere right away
-- Start at login, tray icon, dark, light and system theme with four accent colors
+- Start at login, tray icon, dark, light and system theme with five accent colors
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 - English and German interface
 

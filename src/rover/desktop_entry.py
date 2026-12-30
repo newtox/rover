@@ -39,7 +39,7 @@ def render(exec_path):
         f"Icon={APP_ID}",
         "Terminal=false",
         "Categories=Utility;AudioVideo;",
-        "Keywords=streamdeck;macro;remote;tuxdeck;",
+        "Keywords=streamdeck;macro;remote;",
         f"StartupWMClass={APP_ID}",
         f"X-AppImage-Version={__version__}",
         "",

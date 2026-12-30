@@ -8,5 +8,5 @@ Exec=rover
 Icon=rover
 Terminal=false
 Categories=Utility;AudioVideo;
-Keywords=streamdeck;macro;remote;tuxdeck;
+Keywords=streamdeck;macro;remote;
 StartupWMClass=rover

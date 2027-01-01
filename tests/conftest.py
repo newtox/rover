@@ -32,7 +32,7 @@ EQUINOX = {"ok": True, "channels": [
 
 TRANSLATOR = {"state": "running", "running": True, "language": "ja", "speaks": "de", "output": "",
               "outputs": {"B1": "Equinox-B1 · Main Mic", "B2": "Equinox-B2"},
-              "test_device": None, "remaining": 42, "error": None}
+              "test_device": None, "remaining": 42, "error": None, "listening": True}
 LANGUAGES = {"de": "Deutsch", "en": "Englisch", "ja": "Japanisch"}
 
 

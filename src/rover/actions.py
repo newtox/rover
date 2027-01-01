@@ -262,6 +262,12 @@ def translation_output_state(data, action):
     return {"on": translator["output"] == action["output"]}
 
 
+def listening_state(data, _action):
+    translator = data["translator"]
+    # Pulsar can listen since 0.2.0.
+    return {"on": translator["listening"]} if "listening" in translator else {"missing": True}
+
+
 # Computer
 
 def program_choices(_services):
@@ -351,6 +357,9 @@ ACTIONS = {
         "Pulsar", lambda: tr("Translate on one output only"), "route", translation_output,
         ("translator",), translation_output_state,
         (Field("output", lambda: tr("Output"), choices=translation_outputs, title=True),)),
+    "translator.listen": Action(
+        "Pulsar", lambda: tr("Translate what others say"), "headphones", lambda s, _a: s.translator.send("listen"),
+        ("translator",), listening_state),
 
     "media.play": Action("media", lambda: tr("Play/pause"), "play", lambda s, a: s.players.send("play"),
                          ("media",), media_state),

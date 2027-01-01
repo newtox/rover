@@ -34,7 +34,7 @@ Rover is part of a set of programs for streaming on Linux. Each of them works on
 
 - Linux. Python ≥ 3.10 with PySide6, jeepney and segno – only when not using the AppImage
 - `pactl` (package `pulseaudio-utils`) for the volume buttons
-- For the buttons of these programs: Orbit 0.9.0, Meteor 0.12.0, Equinox 0.10.0, Pulsar 0.1.0 or newer
+- For the buttons of these programs: Orbit 0.9.0, Meteor 0.12.0, Equinox 0.10.0, Pulsar 0.1.0 (0.2.0 for translating others) or newer
 - PC and device in the same network
 
 ## Installation
@@ -90,7 +90,7 @@ sudo firewall-cmd --permanent --add-port=8790/tcp && sudo firewall-cmd --reload
 | Orbit | Switch scene, show or hide a source, start and stop stream and recording, mute an audio channel or change its volume |
 | Meteor | Play a sound, play a random one, stop all, record, hear sounds yourself |
 | Equinox | Mute, solo or listen to a channel, route it to an output, change its volume |
-| Pulsar | Speak another language with an AI voice, test it on your own headphones, translate on one output only, e.g. for the stream |
+| Pulsar | Speak another language with an AI voice, test it on your own headphones, translate on one output only, e.g. for the stream, translate what others say |
 | Music and sound | Play/pause, previous and next track of any player (Spotify, browsers, VLC …), system volume, mute output or microphone |
 | Computer | Open a program from the application menu, open a website, press a keyboard shortcut, go to another page |
 

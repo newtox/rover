@@ -118,7 +118,7 @@ sudo udevadm control --reload && sudo udevadm trigger --name-match=uinput
 The AppImage checks GitHub for a new release a few seconds after it starts. If there is one, it asks whether to install it: Rover downloads the new AppImage, checks it against the release checksum, replaces the old file and restarts. If the file name contains the version, the new file gets the new version in its name, and the menu entry and the autostart entry are moved to it.
 
 - *Help → Check for updates …* checks right away
-- *Help → Check for updates at start* turns the automatic check off
+- *Settings → Check for updates at start* turns the automatic check off
 - *Help → Show AppImage in file manager* opens the folder the AppImage is in (with `install.sh`: *Show installation folder*)
 - *Skip this version* hides an update until the next one comes out
 - When Rover starts hidden in the tray, the update shows up as a tray notification and the dialog opens when you open the window
@@ -198,7 +198,7 @@ Add an entry to `ACTIONS` in `src/rover/actions.py`. The PC window and the page 
 2. Set `_language_name` and translate the values. Keep `{placeholders}` unchanged
 3. Run `pytest`. It checks that every string is translated and the placeholders match
 
-The new language shows up under *View → Language* automatically.
+The new language shows up under *Settings → Language* automatically.
 
 ## Contributing
 

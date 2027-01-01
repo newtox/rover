@@ -44,7 +44,8 @@ class FakeProgram:
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.bind(str(path))
         self.sock.listen(8)
-        threading.Thread(target=self._serve, daemon=True).start()
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.thread.start()
 
     def _serve(self):
         while True:
@@ -68,6 +69,12 @@ class FakeProgram:
                     conn.sendall(reply if isinstance(reply, bytes) else json.dumps(reply).encode() + b"\n")
 
     def close(self):
+        if self.sock.fileno() < 0:
+            return
+        # Closing alone doesn't wake up accept(). The thread would live on and take a connection
+        # from the next test, whose socket gets the same number.
+        self.sock.shutdown(socket.SHUT_RDWR)
+        self.thread.join()
         self.sock.close()
         self.path.unlink(missing_ok=True)
 

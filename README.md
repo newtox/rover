@@ -1,6 +1,6 @@
 # Rover
 
-Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Open a page in its browser, scan a code once, and you have buttons that switch scenes in [Orbit](https://github.com/newtox/orbit), play sounds in [Meteor](https://github.com/newtox/meteor), mute channels in [Equinox](https://github.com/newtox/equinox), translate your voice with [Pulsar](https://github.com/newtox/pulsar), open programs, control your music and press keyboard shortcuts.
+Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Open a page in its browser, scan a code once, and you have buttons that open programs and websites, control your music and the volume, and press keyboard shortcuts. If you use one of the supported streaming programs, there are buttons for it too.
 
 > **Linux only.** The PC part runs on Linux. The device needs nothing but a browser.
 >
@@ -25,7 +25,6 @@ Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Ope
 
 - Linux. Python ≥ 3.10 with PySide6, jeepney and segno – only when not using the AppImage
 - `pactl` (package `pulseaudio-utils`) for the volume buttons
-- For the buttons of these programs: Orbit 0.9.0, Meteor 0.12.0, Equinox 0.10.0, Pulsar 0.1.0 (0.2.0 for translating others) or newer
 - PC and device in the same network
 
 ## Installation
@@ -78,12 +77,17 @@ sudo firewall-cmd --permanent --add-port=8790/tcp && sudo firewall-cmd --reload
 
 | Group | Actions |
 |---|---|
-| Orbit | Switch scene, show or hide a source, start and stop stream and recording, mute an audio channel or change its volume |
-| Meteor | Play a sound, play a random one, stop all, record, hear sounds yourself |
-| Equinox | Mute, solo or listen to a channel, route it to an output, change its volume |
-| Pulsar | Speak another language with an AI voice, test it on your own headphones, translate on one output only, e.g. for the stream, translate what others say |
 | Music and sound | Play/pause, previous and next track of any player (Spotify, browsers, VLC …), system volume, mute output or microphone |
 | Computer | Open a program from the application menu, open a website, press a keyboard shortcut, go to another page |
+
+These groups need the program they are for. Without it, you simply don't use them:
+
+| Program | Actions |
+|---|---|
+| [Orbit](https://github.com/newtox/orbit) 0.9.0 or newer | Switch scene, show or hide a source, start and stop stream and recording, mute an audio channel or change its volume |
+| [Meteor](https://github.com/newtox/meteor) 0.12.0 or newer | Play a sound, play a random one, stop all, record, hear sounds yourself |
+| [Equinox](https://github.com/newtox/equinox) 0.10.0 or newer | Mute, solo or listen to a channel, route it to an output, change its volume |
+| [Pulsar](https://github.com/newtox/pulsar) 0.1.0 or newer | Speak another language with an AI voice, test the voice on your own headphones, choose the output that gets the translation, and translate what others say (0.2.0 or newer) |
 
 Volume buttons repeat while you hold them.
 

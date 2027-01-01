@@ -1,12 +1,15 @@
+import http.client
 import json
 import os
 import socket
 from pathlib import Path
+from urllib.parse import urlencode
 
 TIMEOUT = 2.0
 # Orbit answers from its emergency control after 1.5 s if its window hangs, and closing a recording
 # can take longer.
 ORBIT_TIMEOUT = 12.0
+TRANSLATOR_PORT = 8765
 
 
 class NotRunning(Exception):
@@ -131,3 +134,32 @@ class Equinox:
 
     def state(self):
         return self.send("state")
+
+
+class Translator:
+    """The live translator. Unlike the other programs it listens on a port, because it also runs on Windows."""
+
+    port = TRANSLATOR_PORT
+
+    def send(self, command, **args):
+        """Runs a command and returns the answer, which is the new state for most of them.
+
+        Raises:
+            NotRunning: If the translator isn't running.
+            Refused: If it rejects the command, e.g. because the user speaks this language.
+        """
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=TIMEOUT)
+        try:
+            connection.request("GET", f"/api/{command}?{urlencode(args)}")
+            response = connection.getresponse()
+            reply = json.loads(response.read())
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            raise NotRunning(str(e)) from e
+        finally:
+            connection.close()
+        if response.status != 200:
+            raise Refused(str(reply.get("error") or ""))
+        return reply
+
+    def state(self):
+        return self.send("status")

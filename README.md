@@ -89,6 +89,7 @@ sudo firewall-cmd --permanent --add-port=8790/tcp && sudo firewall-cmd --reload
 | Orbit | Switch scene, show or hide a source, start and stop stream and recording, mute an audio channel or change its volume |
 | Meteor | Play a sound, play a random one, stop all, record, hear sounds yourself |
 | Equinox | Mute, solo or listen to a channel, route it to an output, change its volume |
+| Live Translate | Speak another language with an AI voice, test it on your own headphones, translate only for the stream |
 | Music and sound | Play/pause, previous and next track of any player (Spotify, browsers, VLC …), system volume, mute output or microphone |
 | Computer | Open a program from the application menu, open a website, press a keyboard shortcut, go to another page |
 

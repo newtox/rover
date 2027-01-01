@@ -3,13 +3,15 @@ import json
 import os
 import socket
 import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from rover.actions import Services  # noqa: E402
-from rover.clients import Equinox, Meteor, Orbit  # noqa: E402
+from rover.clients import Equinox, Meteor, Orbit, Translator  # noqa: E402
 from rover.config import Deck, normalize  # noqa: E402
 
 ORBIT = {
@@ -27,6 +29,10 @@ EQUINOX = {"ok": True, "channels": [
     {"key": "HW1", "name": "Rode", "gain": 0.0, "mute": True, "solo": False, "monitor": False, "routes": ["B1"]},
     {"key": "B1", "name": "B1", "gain": -6.0, "mute": False, "monitor": False},
 ]}
+
+TRANSLATOR = {"state": "running", "running": True, "language": "ja", "speaks": "de", "everywhere": True,
+              "test_device": None, "remaining": 42, "error": None}
+LANGUAGES = {"de": "Deutsch", "en": "Englisch", "ja": "Japanisch"}
 
 
 class FakeProgram:
@@ -92,6 +98,35 @@ def programs(tmp_path, monkeypatch):
     yield fakes
     for fake in fakes.values():
         fake.close()
+
+
+@pytest.fixture
+def translator(monkeypatch):
+    """The translator as a fake on a real port. It refuses German, its user's own language."""
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            url = urlsplit(self.path)
+            command, args = url.path.removeprefix("/api/"), dict(parse_qsl(url.query))
+            requests.append((command, args))
+            reply = {"languages": LANGUAGES, "speaks": "de"} if command == "languages" else TRANSLATOR
+            refused = args.get("lang") == "de"
+            body = json.dumps({"error": "own language"} if refused else reply).encode()
+            self.send_response(400 if refused else 200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    monkeypatch.setattr(Translator, "port", server.server_port)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield requests
+    server.shutdown()
+    server.server_close()
 
 
 @pytest.fixture

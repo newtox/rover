@@ -10,7 +10,7 @@ from rover.ui.icons import KEY_ICONS
 
 
 def test_every_action_has_an_icon_a_name_and_known_sources():
-    known = {"orbit", "meteor", "equinox", "media", "volume", "output", "input"}
+    known = {"orbit", "meteor", "equinox", "translator", "media", "volume", "output", "input"}
     for name, kind in ACTIONS.items():
         assert kind.icon in KEY_ICONS, name
         assert kind.label() and set(kind.sources) <= known, name
@@ -201,3 +201,26 @@ def test_volume_stays_between_0_and_100(monkeypatch):
         monkeypatch.setattr(media, "volume", lambda current=current: current)
         media.change_volume(step)
     assert [call[-1] for call in calls] == ["100%", "0%", "130%", "126%", "54%"]
+
+
+def test_translator_buttons(translator, services, deck):
+    assert choices(services, "translator.toggle", "language") == [
+        {"value": "en", "text": "Englisch"}, {"value": "ja", "text": "Japanisch"}]
+    run(services, {"type": "translator.toggle", "language": "en"})
+    assert translator[-1] == ("toggle", {"lang": "en"})
+    run(services, {"type": "translator.audience"})
+    assert translator[-1] == ("audience", {"to": "stream"})
+    with pytest.raises(DeckError, match="own language"):
+        run(services, {"type": "translator.toggle", "language": "de"})
+    _, found = states(deck, services, {"type": "translator.toggle", "language": "ja"},
+                      {"type": "translator.toggle", "language": "en"}, {"type": "translator.test", "language": "ja"},
+                      {"type": "translator.audience"})
+    assert found == [{"on": True, "text": "0:42"}, {"on": False}, {"on": False}, {"on": False}]
+
+
+def test_translator_buttons_without_the_translator(services, deck, monkeypatch):
+    monkeypatch.setattr(services.translator, "port", 1)
+    assert choices(services, "translator.toggle", "language") == []
+    with pytest.raises(DeckError, match="Live Translate isn't running"):
+        run(services, {"type": "translator.toggle", "language": "en"})
+    assert states(deck, services, {"type": "translator.toggle", "language": "ja"})[1] == [{"missing": True}]

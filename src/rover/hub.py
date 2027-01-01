@@ -2,7 +2,7 @@ import threading
 import time
 
 from . import actions, media
-from .clients import NotRunning, TooOld
+from .clients import NotRunning, Refused, TooOld
 from .config import DeckError
 from .i18n import tr
 
@@ -88,6 +88,11 @@ class Hub:
             return media.volume()
         if source in ("output", "input"):
             return media.muted("sink" if source == "output" else "source")
+        if source == "translator":
+            try:
+                return self.services.translator.state()
+            except (NotRunning, Refused):
+                return None
         return self._ask(source)
 
     def state(self, button):

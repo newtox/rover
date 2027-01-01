@@ -2,13 +2,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from . import keyboard, media, programs
-from .clients import Equinox, Meteor, NotRunning, Orbit, Refused, TooOld
+from .clients import Equinox, Meteor, NotRunning, Orbit, Refused, TooOld, Translator
 from .config import DeckError
 from .i18n import current_language, tr
 from .keyboard import Keyboard, KeyboardError
 from .media import MediaError, Players
 
-APPS = {"orbit": ("Orbit", "0.9.0"), "meteor": ("Meteor", "0.12.0"), "equinox": ("Equinox", "0.10.0")}
+APPS = {"orbit": ("Orbit", "0.9.0"), "meteor": ("Meteor", "0.12.0"), "equinox": ("Equinox", "0.10.0"),
+        "translator": ("Live Translate", "1.0")}
 
 
 @dataclass
@@ -18,6 +19,7 @@ class Services:
     orbit: Orbit = field(default_factory=Orbit)
     meteor: Meteor = field(default_factory=Meteor)
     equinox: Equinox = field(default_factory=Equinox)
+    translator: Translator = field(default_factory=Translator)
     players: Players = field(default_factory=Players)
     keyboard: Keyboard = field(default_factory=Keyboard)
 
@@ -212,6 +214,43 @@ def mixer_gain_state(data, action):
     return {"text": decibels(channel["gain"])} if channel else {"missing": True}
 
 
+# Live Translate
+
+def languages(services):
+    """The languages the translator can speak, without the user's own one."""
+    try:
+        reply = services.translator.send("languages")
+    except NotRunning:
+        return []
+    own = reply["speaks"].partition("-")[0]
+    return [(code, name) for code, name in reply["languages"].items() if code.partition("-")[0] != own]
+
+
+def translation_state(test):
+    def state(data, action):
+        translator = data["translator"]
+        mine = translator["language"] == action["language"] and bool(translator["test_device"]) == test
+        if not translator["running"] or not mine:
+            return {"on": False}
+        return {"on": True, "text": clock(translator["remaining"])}
+    return state
+
+
+def translation_test(services, action):
+    running = services.translator.state()["running"]
+    services.translator.send("stop" if running else "test", lang=action["language"])
+
+
+def translation_audience(services, _action):
+    everywhere = services.translator.state()["everywhere"]
+    services.translator.send("audience", to="stream" if everywhere else "everywhere")
+
+
+def translation_audience_state(data, _action):
+    everywhere = data["translator"]["everywhere"]
+    return {"missing": True} if everywhere is None else {"on": not everywhere}
+
+
 # Computer
 
 def program_choices(_services):
@@ -238,6 +277,7 @@ def media_state(data, _action):
     return {"on": data["media"]["playing"], "text": data["media"]["title"]}
 
 
+LANGUAGE = Field("language", lambda: tr("Language"), choices=languages, title=True)
 STEP = Field("step", lambda: tr("Step in dB, negative is quieter"), "number", default=-2)
 
 ACTIONS = {
@@ -288,6 +328,17 @@ ACTIONS = {
         lambda s, a: s.equinox.send("gain", channel=a["channel"], step=float(a["step"])),
         ("equinox",), mixer_gain_state,
         (Field("channel", lambda: tr("Channel"), choices=mixer_channels, title=True), STEP), repeat=True),
+
+    "translator.toggle": Action(
+        "Live Translate", lambda: tr("Translate my voice"), "chat",
+        lambda s, a: s.translator.send("toggle", lang=a["language"]), ("translator",), translation_state(False),
+        (LANGUAGE,)),
+    "translator.test": Action(
+        "Live Translate", lambda: tr("Hear the translation myself"), "headphones", translation_test,
+        ("translator",), translation_state(True), (LANGUAGE,)),
+    "translator.audience": Action(
+        "Live Translate", lambda: tr("Translate only for the stream"), "stream", translation_audience,
+        ("translator",), translation_audience_state),
 
     "media.play": Action("media", lambda: tr("Play/pause"), "play", lambda s, a: s.players.send("play"),
                          ("media",), media_state),

@@ -194,5 +194,9 @@
   "Blue": "Blau",
   "Green": "Grün",
   "Pink": "Pink",
-  "Orange": "Orange"
+  "Orange": "Orange",
+  "Language": "Sprache",
+  "Translate my voice": "Stimme übersetzen",
+  "Hear the translation myself": "Übersetzung selbst anhören",
+  "Translate only for the stream": "Nur für den Stream übersetzen"
 }

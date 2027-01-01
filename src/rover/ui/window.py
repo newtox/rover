@@ -128,40 +128,45 @@ class MainWindow(QtWidgets.QMainWindow):
     def _build_menu(self):
         bar = self.menuBar()
         file_menu = bar.addMenu(tr("&File"))
-        if os.environ.get("APPIMAGE"):
-            self._mark(file_menu.addAction(tr("Add to application menu"), self.add_to_app_menu), "menu_add")
-            self._mark(file_menu.addAction(tr("Remove from application menu"), self.remove_from_app_menu),
-                       "menu_remove")
-            file_menu.addSeparator()
-        autostart = file_menu.addAction(tr("Start at login"))
-        autostart.setCheckable(True)
-        autostart.setChecked(desktop_entry.autostart_enabled())
-        autostart.toggled.connect(self.set_autostart)
-        self.autostart_action = autostart
+        self._mark(file_menu.addAction(tr("Open the deck in the browser"), self.open_in_browser), "link")
         file_menu.addSeparator()
         self._mark(file_menu.addAction(tr("Quit"), self.quit_app), "quit").setShortcut(QtGui.QKeySequence("Ctrl+Q"))
 
         devices = bar.addMenu(tr("&Devices"))
         self._mark(devices.addAction(tr("Connect device"), self.connect_device), "connect")
         self._mark(devices.addAction(tr("Devices …"), self.show_devices), "phone")
-        devices.addSeparator()
-        self._mark(devices.addAction(tr("Open the deck in the browser"), self.open_in_browser), "link")
-        self._mark(devices.addAction(tr("Change port …"), self.change_port), "route")
 
-        view = bar.addMenu(tr("&View"))
+        settings = bar.addMenu(tr("&Settings"))
+        self._mark(settings.addAction(tr("Change port …"), self.change_port), "route")
+        settings.addSeparator()
         themes = (("dark", tr("Dark")), ("light", tr("Light")), ("system", tr("System")))
-        self._choices(view, tr("Theme"), "theme", themes,
+        self._choices(settings, tr("Theme"), "theme", themes,
                       self.cfg["theme"], self.set_theme)
-        self._choices(view, tr("Accent color"), "palette", accent_names(), self.cfg["accent"], self.set_accent,
+        self._choices(settings, tr("Accent color"), "palette", accent_names(), self.cfg["accent"], self.set_accent,
                       accent_icon)
-        self._choices(view, tr("Language"), "link", available_languages().items(), self.cfg["language"],
+        self._choices(settings, tr("Language"), "link", available_languages().items(), self.cfg["language"],
                       self.set_language)
-        view.addSeparator()
-        tray = view.addAction(tr("Minimize to tray on close"))
+        settings.addSeparator()
+        autostart = settings.addAction(tr("Start at login"))
+        autostart.setCheckable(True)
+        autostart.setChecked(desktop_entry.autostart_enabled())
+        autostart.toggled.connect(self.set_autostart)
+        self.autostart_action = autostart
+        tray = settings.addAction(tr("Minimize to tray on close"))
         tray.setCheckable(True)
         tray.setChecked(self.cfg["close_to_tray"])
         tray.setEnabled(QtWidgets.QSystemTrayIcon.isSystemTrayAvailable())
         tray.toggled.connect(lambda on: self._set("close_to_tray", on))
+        settings.addSeparator()
+        if os.environ.get("APPIMAGE"):
+            self._mark(settings.addAction(tr("Add to application menu"), self.add_to_app_menu), "menu_add")
+            self._mark(settings.addAction(tr("Remove from application menu"), self.remove_from_app_menu),
+                       "menu_remove")
+            settings.addSeparator()
+        auto = settings.addAction(tr("Check for updates at start"))
+        auto.setCheckable(True)
+        auto.setChecked(self.cfg["update_check"])
+        auto.toggled.connect(lambda on: self._set("update_check", on))
 
         help_menu = bar.addMenu(tr("&Help"))
         self._mark(help_menu.addAction(tr("Project on GitHub"),
@@ -170,10 +175,6 @@ class MainWindow(QtWidgets.QMainWindow):
         help_menu.addSeparator()
         self._mark(help_menu.addAction(tr("Check for updates …"), lambda: self.updater.check_now(manual=True)),
                    "update")
-        auto = help_menu.addAction(tr("Check for updates at start"))
-        auto.setCheckable(True)
-        auto.setChecked(self.cfg["update_check"])
-        auto.toggled.connect(lambda on: self._set("update_check", on))
         help_menu.addSeparator()
         self._mark(help_menu.addAction(tr("About {app}", app=APP_NAME), self.show_about), "info")
 

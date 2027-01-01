@@ -241,14 +241,25 @@ def translation_test(services, action):
     services.translator.send("stop" if running else "test", lang=action["language"])
 
 
-def translation_audience(services, _action):
-    everywhere = services.translator.state()["everywhere"]
-    services.translator.send("audience", to="stream" if everywhere else "everywhere")
+def translation_outputs(services):
+    """The outputs of the microphone. With a single one, there is nothing to choose."""
+    try:
+        outputs = services.translator.state().get("outputs", {})
+    except NotRunning:
+        return []
+    return list(outputs.items()) if len(outputs) > 1 else []
 
 
-def translation_audience_state(data, _action):
-    everywhere = data["translator"]["everywhere"]
-    return {"missing": True} if everywhere is None else {"on": not everywhere}
+def translation_output(services, action):
+    chosen = services.translator.state().get("output") == action["output"]
+    services.translator.send("output", only="" if chosen else action["output"])
+
+
+def translation_output_state(data, action):
+    translator = data["translator"]
+    if action["output"] not in translator.get("outputs", {}):
+        return {"missing": True}
+    return {"on": translator["output"] == action["output"]}
 
 
 # Computer
@@ -336,9 +347,10 @@ ACTIONS = {
     "translator.test": Action(
         "Pulsar", lambda: tr("Hear the translation myself"), "headphones", translation_test,
         ("translator",), translation_state(True), (LANGUAGE,)),
-    "translator.audience": Action(
-        "Pulsar", lambda: tr("Translate only for the stream"), "stream", translation_audience,
-        ("translator",), translation_audience_state),
+    "translator.output": Action(
+        "Pulsar", lambda: tr("Translate on one output only"), "route", translation_output,
+        ("translator",), translation_output_state,
+        (Field("output", lambda: tr("Output"), choices=translation_outputs, title=True),)),
 
     "media.play": Action("media", lambda: tr("Play/pause"), "play", lambda s, a: s.players.send("play"),
                          ("media",), media_state),

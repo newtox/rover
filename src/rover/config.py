@@ -81,6 +81,9 @@ def clean_button(raw):
         return None
     group, dot, name = action["type"].partition(".")
     action["type"] = OLD_ACTIONS.get(group, group) + dot + name
+    if action["type"] == "translator.audience":
+        # It always meant B2 before the output could be chosen.
+        action.update(type="translator.output", output="B2")
     if action["type"] == "program":
         action["program"] = OLD_PROGRAMS.get(action.get("program"), action.get("program", ""))
     color = raw.get("color")

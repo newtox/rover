@@ -113,6 +113,7 @@
   "Remove": "Entfernen",
   "Remove from application menu": "Aus dem Anwendungsmenü entfernen",
   "Rename page": "Seite umbenennen",
+  "Output": "Ausgang",
   "Route": "Routing",
   "Route channel to output": "Kanal auf Ausgang legen",
   "Save": "Speichern",
@@ -197,5 +198,5 @@
   "Orange": "Orange",
   "Translate my voice": "Stimme übersetzen",
   "Hear the translation myself": "Übersetzung selbst anhören",
-  "Translate only for the stream": "Nur für den Stream übersetzen"
+  "Translate on one output only": "Nur auf einem Ausgang übersetzen"
 }

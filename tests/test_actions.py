@@ -208,14 +208,16 @@ def test_translator_buttons(translator, services, deck):
         {"value": "en", "text": "Englisch"}, {"value": "ja", "text": "Japanisch"}]
     run(services, {"type": "translator.toggle", "language": "en"})
     assert translator[-1] == ("toggle", {"lang": "en"})
-    run(services, {"type": "translator.audience"})
-    assert translator[-1] == ("audience", {"to": "stream"})
+    assert choices(services, "translator.output", "output") == [
+        {"value": "B1", "text": "Equinox-B1 · Main Mic"}, {"value": "B2", "text": "Equinox-B2"}]
+    run(services, {"type": "translator.output", "output": "B2"})
+    assert translator[-1] == ("output", {"only": "B2"})
     with pytest.raises(DeckError, match="own language"):
         run(services, {"type": "translator.toggle", "language": "de"})
     _, found = states(deck, services, {"type": "translator.toggle", "language": "ja"},
                       {"type": "translator.toggle", "language": "en"}, {"type": "translator.test", "language": "ja"},
-                      {"type": "translator.audience"})
-    assert found == [{"on": True, "text": "0:42"}, {"on": False}, {"on": False}, {"on": False}]
+                      {"type": "translator.output", "output": "B2"}, {"type": "translator.output", "output": "B3"})
+    assert found == [{"on": True, "text": "0:42"}, {"on": False}, {"on": False}, {"on": False}, {"missing": True}]
 
 
 def test_translator_buttons_without_the_translator(services, deck, monkeypatch):

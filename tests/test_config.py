@@ -100,3 +100,8 @@ def test_buttons_from_before_the_programs_were_renamed(prefix, entry):
     assert [button["action"] for button in cfg["pages"][0]["buttons"] if button] == [
         {"type": "orbit.scene", "scene": "Game"}, {"type": "meteor.play", "sound": "7"},
         {"type": "equinox.switch"}, {"type": "program", "program": "meteor.desktop"}, {"type": "media.play"}]
+
+
+def test_button_for_the_stream_becomes_one_for_b2():
+    button = config.clean_button({"action": {"type": "translator.audience"}})
+    assert button["action"] == {"type": "translator.output", "output": "B2"}

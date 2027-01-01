@@ -1,6 +1,6 @@
 # Rover
 
-Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Open a page in its browser, scan a code once, and you have buttons that switch scenes in [Orbit](https://github.com/newtox/orbit), play sounds in [Meteor](https://github.com/newtox/meteor), mute channels in [Equinox](https://github.com/newtox/equinox), open programs, control your music and press keyboard shortcuts.
+Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Open a page in its browser, scan a code once, and you have buttons that switch scenes in [Orbit](https://github.com/newtox/orbit), play sounds in [Meteor](https://github.com/newtox/meteor), mute channels in [Equinox](https://github.com/newtox/equinox), translate your voice with [Pulsar](https://github.com/newtox/pulsar), open programs, control your music and press keyboard shortcuts.
 
 > **Linux only.** The PC part runs on Linux. The device needs nothing but a browser.
 >
@@ -28,12 +28,13 @@ Rover is part of a set of programs for streaming on Linux. Each of them works on
 - [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
 - [Meteor](https://github.com/newtox/meteor): a soundboard that plays into your microphone
 - [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
+- [Pulsar](https://github.com/newtox/pulsar): speaks another language live with an AI voice
 
 ## Requirements
 
 - Linux. Python ≥ 3.10 with PySide6, jeepney and segno – only when not using the AppImage
 - `pactl` (package `pulseaudio-utils`) for the volume buttons
-- For the buttons of these programs: Orbit 0.9.0, Meteor 0.12.0, Equinox 0.10.0 or newer
+- For the buttons of these programs: Orbit 0.9.0, Meteor 0.12.0, Equinox 0.10.0, Pulsar 0.1.0 or newer
 - PC and device in the same network
 
 ## Installation
@@ -89,7 +90,7 @@ sudo firewall-cmd --permanent --add-port=8790/tcp && sudo firewall-cmd --reload
 | Orbit | Switch scene, show or hide a source, start and stop stream and recording, mute an audio channel or change its volume |
 | Meteor | Play a sound, play a random one, stop all, record, hear sounds yourself |
 | Equinox | Mute, solo or listen to a channel, route it to an output, change its volume |
-| Live Translate | Speak another language with an AI voice, test it on your own headphones, translate only for the stream |
+| Pulsar | Speak another language with an AI voice, test it on your own headphones, translate only for the stream |
 | Music and sound | Play/pause, previous and next track of any player (Spotify, browsers, VLC …), system volume, mute output or microphone |
 | Computer | Open a program from the application menu, open a website, press a keyboard shortcut, go to another page |
 
@@ -166,7 +167,7 @@ src/rover/
 ├── config.py       loading/saving settings, pages and buttons
 ├── actions.py      everything a button can do
 ├── hub.py          pressing buttons and keeping their states up to date
-├── clients.py      talking to Orbit, Meteor and Equinox
+├── clients.py      talking to Orbit, Meteor, Equinox and Pulsar
 ├── media.py        music players and system volume
 ├── keyboard.py     pressing shortcuts
 ├── programs.py     opening programs and websites

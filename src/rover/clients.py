@@ -137,7 +137,7 @@ class Equinox:
 
 
 class Translator:
-    """The live translator. Unlike the other programs it listens on a port, because it also runs on Windows."""
+    """Pulsar. Unlike the other programs it listens on a port, which its control page needs anyway."""
 
     port = TRANSLATOR_PORT
 

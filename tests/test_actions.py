@@ -221,6 +221,6 @@ def test_translator_buttons(translator, services, deck):
 def test_translator_buttons_without_the_translator(services, deck, monkeypatch):
     monkeypatch.setattr(services.translator, "port", 1)
     assert choices(services, "translator.toggle", "language") == []
-    with pytest.raises(DeckError, match="Live Translate isn't running"):
+    with pytest.raises(DeckError, match="Pulsar isn't running"):
         run(services, {"type": "translator.toggle", "language": "en"})
     assert states(deck, services, {"type": "translator.toggle", "language": "ja"})[1] == [{"missing": True}]

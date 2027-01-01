@@ -9,7 +9,7 @@ from .keyboard import Keyboard, KeyboardError
 from .media import MediaError, Players
 
 APPS = {"orbit": ("Orbit", "0.9.0"), "meteor": ("Meteor", "0.12.0"), "equinox": ("Equinox", "0.10.0"),
-        "translator": ("Live Translate", "1.0")}
+        "translator": ("Pulsar", "0.1.0")}
 
 
 @dataclass
@@ -214,7 +214,7 @@ def mixer_gain_state(data, action):
     return {"text": decibels(channel["gain"])} if channel else {"missing": True}
 
 
-# Live Translate
+# Pulsar
 
 def languages(services):
     """The languages the translator can speak, without the user's own one."""
@@ -330,14 +330,14 @@ ACTIONS = {
         (Field("channel", lambda: tr("Channel"), choices=mixer_channels, title=True), STEP), repeat=True),
 
     "translator.toggle": Action(
-        "Live Translate", lambda: tr("Translate my voice"), "chat",
+        "Pulsar", lambda: tr("Translate my voice"), "chat",
         lambda s, a: s.translator.send("toggle", lang=a["language"]), ("translator",), translation_state(False),
         (LANGUAGE,)),
     "translator.test": Action(
-        "Live Translate", lambda: tr("Hear the translation myself"), "headphones", translation_test,
+        "Pulsar", lambda: tr("Hear the translation myself"), "headphones", translation_test,
         ("translator",), translation_state(True), (LANGUAGE,)),
     "translator.audience": Action(
-        "Live Translate", lambda: tr("Translate only for the stream"), "stream", translation_audience,
+        "Pulsar", lambda: tr("Translate only for the stream"), "stream", translation_audience,
         ("translator",), translation_audience_state),
 
     "media.play": Action("media", lambda: tr("Play/pause"), "play", lambda s, a: s.players.send("play"),

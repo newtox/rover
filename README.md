@@ -21,15 +21,6 @@ Turns your phone, tablet or Steam Deck into a stream deck for your Linux PC. Ope
 - **Updates itself**: the AppImage finds new releases and installs them with one click
 - English and German interface
 
-## Related programs
-
-Rover is part of a set of programs for streaming on Linux. Each of them works on its own, and Rover has buttons for all of them:
-
-- [Orbit](https://github.com/newtox/orbit): recording and streaming with scenes, like OBS
-- [Meteor](https://github.com/newtox/meteor): a soundboard that plays into your microphone
-- [Equinox](https://github.com/newtox/equinox): an audio mixer with virtual inputs and outputs, like Voicemeeter
-- [Pulsar](https://github.com/newtox/pulsar): speaks another language live with an AI voice
-
 ## Requirements
 
 - Linux. Python ≥ 3.10 with PySide6, jeepney and segno – only when not using the AppImage
